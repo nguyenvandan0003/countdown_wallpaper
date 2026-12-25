@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Countdown Edge</string>
+    <string name="wallpaper_label">Countdown Edge Wallpaper</string>
+    <string name="wallpaper_description">Hình nền động đếm ngược ngày với viền cạnh màn hình thu ngắn theo từng ngày</string>
+</resources>

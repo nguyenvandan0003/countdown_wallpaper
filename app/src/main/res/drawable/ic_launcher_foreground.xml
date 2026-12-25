@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer neon border (partial countdown arc) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 L76,22 Q86,22 86,32 L86,76 Q86,86 76,86 L32,86 Q22,86 22,76 L22,42"
+        android:strokeWidth="5"
+        android:strokeColor="#FF5252"
+        android:strokeLineCap="round" />
+    <!-- Inner neon border -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,31 L71,31 Q77,31 77,37 L77,71 Q77,77 71,77 L40,77"
+        android:strokeWidth="4.5"
+        android:strokeColor="#00E5FF"
+        android:strokeLineCap="round" />
+    <!-- Center hourglass / dot accent -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,48 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0" />
+</vector>
