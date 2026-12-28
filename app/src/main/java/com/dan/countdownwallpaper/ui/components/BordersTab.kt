@@ -200,7 +200,7 @@ internal fun SliderSettingRow(
                 Text(
                     valueLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF4F46E5),
+                    color = Color(0xFF0284C7),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -210,8 +210,8 @@ internal fun SliderSettingRow(
             onValueChange = onValueChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFF4F46E5),
-                activeTrackColor = Color(0xFF4F46E5),
+                thumbColor = Color(0xFF0284C7),
+                activeTrackColor = Color(0xFF0284C7),
                 inactiveTrackColor = Color.White.copy(alpha = 0.55f)
             )
         )
@@ -248,7 +248,7 @@ internal fun SwitchSettingRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF4F46E5),
+                checkedTrackColor = Color(0xFF0284C7),
                 uncheckedThumbColor = Color.White,
                 uncheckedTrackColor = Color.White.copy(alpha = 0.55f),
                 uncheckedBorderColor = Color.White.copy(alpha = 0.85f)

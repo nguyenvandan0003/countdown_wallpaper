@@ -119,7 +119,7 @@ fun MainScreen(
                                 text = "$activeCount viền đang bật",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF4F46E5)
+                                color = Color(0xFF0284C7)
                             )
                         }
 

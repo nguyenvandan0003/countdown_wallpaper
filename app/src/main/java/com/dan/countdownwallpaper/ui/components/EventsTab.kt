@@ -163,7 +163,7 @@ fun EventsTab(
                                     Icon(
                                         imageVector = Icons.Rounded.Repeat,
                                         contentDescription = "Lặp hàng năm",
-                                        tint = Color(0xFF4F46E5),
+                                        tint = Color(0xFF0284C7),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -201,7 +201,7 @@ fun EventsTab(
                             onCheckedChange = { onToggleEvent(event.id, it) },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = Color(0xFF4F46E5),
+                                checkedTrackColor = Color(0xFF0284C7),
                                 uncheckedThumbColor = Color.White,
                                 uncheckedTrackColor = Color.White.copy(alpha = 0.55f),
                                 uncheckedBorderColor = Color.White.copy(alpha = 0.85f)

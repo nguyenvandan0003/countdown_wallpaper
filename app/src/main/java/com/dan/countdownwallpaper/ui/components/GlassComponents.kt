@@ -51,10 +51,10 @@ fun GlassMeshBackground(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFD6E6FF),
-                        Color(0xFFE9DDFD),
-                        Color(0xFFFFDFE8),
-                        Color(0xFFD4F5EC)
+                        Color(0xFFD6EEFF),
+                        Color(0xFFE7F7FF),
+                        Color(0xFFFFEFE6),
+                        Color(0xFFD6F7EE)
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(1200f, 2400f)
@@ -67,7 +67,7 @@ fun GlassMeshBackground(
                 .fillMaxSize()
                 .blur(48.dp)
         ) {
-            // Vivid Sky Cyan orb (top-left)
+            // Vivid Sky Azure orb (top-left)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(Color(0xCC38BDF8), Color(0x0038BDF8)),
@@ -77,35 +77,35 @@ fun GlassMeshBackground(
                 center = Offset(size.width * 0.14f, size.height * 0.12f),
                 radius = size.width * 0.62f
             )
-            // Warm Rose Coral orb (top-right)
+            // Warm Coral Peach orb (top-right)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xCCF472B6), Color(0x00F472B6)),
+                    colors = listOf(Color(0xCCFB923C), Color(0x00FB923C)),
                     center = Offset(size.width * 0.90f, size.height * 0.22f),
-                    radius = size.width * 0.58f
+                    radius = size.width * 0.56f
                 ),
                 center = Offset(size.width * 0.90f, size.height * 0.22f),
-                radius = size.width * 0.58f
+                radius = size.width * 0.56f
             )
-            // Rich Periwinkle Indigo orb (center-left behind event cards)
+            // Fresh Ocean Cyan orb (center-left behind event cards)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xBB818CF8), Color(0x00818CF8)),
-                    center = Offset(size.width * 0.18f, size.height * 0.62f),
-                    radius = size.width * 0.65f
+                    colors = listOf(Color(0xBB0EA5E9), Color(0x000EA5E9)),
+                    center = Offset(size.width * 0.16f, size.height * 0.62f),
+                    radius = size.width * 0.64f
                 ),
-                center = Offset(size.width * 0.18f, size.height * 0.62f),
-                radius = size.width * 0.65f
+                center = Offset(size.width * 0.16f, size.height * 0.62f),
+                radius = size.width * 0.64f
             )
-            // Warm Peach-Gold orb (center-right)
+            // Warm Sunlight Gold orb (center-right)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xAAFBBF24), Color(0x00FBBF24)),
-                    center = Offset(size.width * 0.85f, size.height * 0.54f),
-                    radius = size.width * 0.50f
+                    colors = listOf(Color(0xAAFCD34D), Color(0x00FCD34D)),
+                    center = Offset(size.width * 0.86f, size.height * 0.54f),
+                    radius = size.width * 0.52f
                 ),
-                center = Offset(size.width * 0.85f, size.height * 0.54f),
-                radius = size.width * 0.50f
+                center = Offset(size.width * 0.86f, size.height * 0.54f),
+                radius = size.width * 0.52f
             )
             // Fresh Emerald-Mint orb (bottom-right)
             drawCircle(
@@ -148,8 +148,8 @@ fun GlassCard(
         .shadow(
             elevation = 16.dp,
             shape = shape,
-            ambientColor = Color(0x26312E81),
-            spotColor = Color(0x24312E81)
+            ambientColor = Color(0x200F172A),
+            spotColor = Color(0x200284C7)
         )
         .clip(shape)
         .background(
@@ -211,15 +211,15 @@ fun GlassPrimaryButton(
             .shadow(
                 elevation = 12.dp,
                 shape = shape,
-                ambientColor = Color(0x4D4F46E5),
-                spotColor = Color(0x554F46E5)
+                ambientColor = Color(0x440284C7),
+                spotColor = Color(0x520284C7)
             )
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF4F46E5),
-                        Color(0xFF7C3AED)
+                        Color(0xFF0EA5E9),
+                        Color(0xFF0284C7)
                     )
                 )
             )
@@ -287,8 +287,8 @@ fun GlassChip(
                 if (selected) {
                     Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFF4F46E5),
-                            Color(0xFF7C3AED)
+                            Color(0xFF0EA5E9),
+                            Color(0xFF0284C7)
                         )
                     )
                 } else {
@@ -335,8 +335,8 @@ fun GlassPillTabs(
             .shadow(
                 elevation = 10.dp,
                 shape = outerShape,
-                ambientColor = Color(0x20312E81),
-                spotColor = Color(0x20312E81)
+                ambientColor = Color(0x1C0F172A),
+                spotColor = Color(0x1C0284C7)
             )
             .clip(outerShape)
             .background(
@@ -372,8 +372,8 @@ fun GlassPillTabs(
                                 .shadow(
                                     elevation = 6.dp,
                                     shape = pillShape,
-                                    ambientColor = Color(0x264F46E5),
-                                    spotColor = Color(0x2E4F46E5)
+                                    ambientColor = Color(0x220284C7),
+                                    spotColor = Color(0x2A0284C7)
                                 )
                                 .clip(pillShape)
                                 .background(
@@ -397,7 +397,7 @@ fun GlassPillTabs(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color(0xFF4F46E5) else Color(0xFF475569),
+                    tint = if (isSelected) Color(0xFF0284C7) else Color(0xFF475569),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
@@ -433,7 +433,7 @@ fun GlassSectionTitle(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFF4F46E5),
+                tint = Color(0xFF0284C7),
                 modifier = Modifier.size(16.dp)
             )
         }

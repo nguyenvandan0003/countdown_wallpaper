@@ -252,7 +252,7 @@ fun EventEditorDialog(
                 Text(
                     text = "Chu kỳ viền: $totalDays ngày (mỗi ngày bớt 1/$totalDays chiều dài viền)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF4F46E5),
+                    color = Color(0xFF0284C7),
                     fontWeight = FontWeight.Medium
                 )
 
@@ -275,7 +275,7 @@ fun EventEditorDialog(
                                 .background(Color(argb))
                                 .border(
                                     width = if (isSelected) 2.5.dp else 1.2.dp,
-                                    color = if (isSelected) Color(0xFF4F46E5) else Color.White,
+                                    color = if (isSelected) Color(0xFF0284C7) else Color.White,
                                     shape = CircleShape
                                 )
                                 .clickable { selectedColor = argb },
@@ -334,7 +334,7 @@ fun EventEditorDialog(
                         onCheckedChange = { repeatYearly = it },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = Color(0xFF4F46E5)
+                            checkedTrackColor = Color(0xFF0284C7)
                         )
                     )
                 }

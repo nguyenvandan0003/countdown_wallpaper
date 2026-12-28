@@ -6,13 +6,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LiquidGlassColorScheme = lightColorScheme(
-    primary = Color(0xFF4F46E5),
+    primary = Color(0xFF0284C7),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE0E7FF),
-    onPrimaryContainer = Color(0xFF1E1B4B),
+    primaryContainer = Color(0xFFE0F2FE),
+    onPrimaryContainer = Color(0xFF0C4A6E),
     secondary = Color(0xFFF43F5E),
     onSecondary = Color(0xFFFFFFFF),
-    background = Color(0xFFE2ECFF),
+    background = Color(0xFFDFF1FF),
     onBackground = Color(0xFF0F172A),
     surface = Color(0x80FFFFFF),
     onSurface = Color(0xFF0F172A),
