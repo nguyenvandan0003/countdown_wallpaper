@@ -71,8 +71,9 @@ data class WallpaperConfig(
     val drainMode: DrainMode = DrainMode.DAILY_STEP,
     val showEdgeLabels: Boolean = false,
     val backgroundType: BackgroundType = BackgroundType.GRADIENT,
-    val backgroundColorArgb: Long = 0xFF05070D,
-    val gradientEndColorArgb: Long = 0xFF0D1326,
+    val backgroundColorArgb: Long = 0xFF050914,
+    val gradientMidColorArgb: Long? = 0xFF0A2E38,
+    val gradientEndColorArgb: Long = 0xFF14213D,
     val backgroundImagePath: String? = null,
     val backgroundDimAlpha: Float = 0.45f,
     val centerTextMode: CenterTextMode = CenterTextMode.ACTIVE_LIST,
@@ -98,16 +99,37 @@ object CountdownPresets {
         0xFFFFFFFF  // Pure White
     )
 
+    data class GradientPreset(
+        val nameVi: String,
+        val startArgb: Long,
+        val midArgb: Long,
+        val endArgb: Long
+    )
+
+    val gradientPresets: List<GradientPreset> = listOf(
+        GradientPreset("Cực Quang", 0xFF050914, 0xFF0A2E38, 0xFF14213D),
+        GradientPreset("Hoàng Hôn", 0xFF1B0B1E, 0xFF6B1D3B, 0xFFD95B43),
+        GradientPreset("Đại Dương", 0xFF020C1B, 0xFF073252, 0xFF0D6978),
+        GradientPreset("Rừng Đêm", 0xFF041410, 0xFF0C3B2E, 0xFF1C6E58),
+        GradientPreset("Than Đỏ", 0xFF0B0507, 0xFF330F17, 0xFF701C27),
+        GradientPreset("Bình Minh", 0xFFD4ECFF, 0xFFFFEFE2, 0xFFFFCFA8),
+        GradientPreset("Sương Bạc Hà", 0xFFD9F7F5, 0xFFEAF7E4, 0xFFFFF8D6),
+        GradientPreset("Biển Sáng", 0xFFBAE6FD, 0xFFE0F2FE, 0xFFF0FDF4)
+    )
+
     val backgroundPalette: List<Long> = listOf(
         0xFF000000, // Pure AMOLED Black
-        0xFF05070D, // Deep Obsidian
-        0xFF0D1326, // Midnight Indigo
-        0xFF150E24, // Deep Plum
-        0xFF091A18, // Deep Emerald Night
-        0xFF1A2234, // Cool Slate
-        0xFFFFFFFF, // Pure Alabaster
-        0xFFF3F6FA, // Soft Porcelain
-        0xFFFAF6EE  // Warm Ivory
+        0xFF050914, // Deep Obsidian
+        0xFF073252, // Deep Ocean Blue
+        0xFF0D6978, // Abyss Teal
+        0xFF0C3B2E, // Emerald Night
+        0xFF6B1D3B, // Sunset Berry
+        0xFFD95B43, // Warm Coral Dusk
+        0xFF1E3A5F, // Midnight Azure
+        0xFFBAE6FD, // Sky Blue Light
+        0xFFFFCFA8, // Warm Peach Dawn
+        0xFFD9F7F5, // Mint Mist
+        0xFFFFFFFF  // Pure Alabaster
     )
 
     fun companionGradientColor(primaryArgb: Long): Long = when (primaryArgb) {

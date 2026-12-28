@@ -194,12 +194,23 @@ class CountdownCanvasRenderer {
                 drawAmbientAurora(canvas, width, height, statuses, isLightBg, subtle = true)
             }
             BackgroundType.GRADIENT -> {
-                bgPaint.shader = LinearGradient(
-                    0f, 0f, width * 0.35f, height,
-                    config.backgroundColorArgb.toInt(),
-                    config.gradientEndColorArgb.toInt(),
-                    Shader.TileMode.CLAMP
-                )
+                val startC = config.backgroundColorArgb.toInt()
+                val endC = config.gradientEndColorArgb.toInt()
+                val midC = config.gradientMidColorArgb?.toInt()
+                bgPaint.shader = if (midC != null) {
+                    LinearGradient(
+                        0f, 0f, width * 0.45f, height,
+                        intArrayOf(startC, midC, endC),
+                        floatArrayOf(0f, 0.52f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                } else {
+                    LinearGradient(
+                        0f, 0f, width * 0.45f, height,
+                        startC, endC,
+                        Shader.TileMode.CLAMP
+                    )
+                }
                 canvas.drawRect(0f, 0f, width, height, bgPaint)
                 bgPaint.shader = null
                 drawAmbientAurora(canvas, width, height, statuses, isLightBg, subtle = false)
