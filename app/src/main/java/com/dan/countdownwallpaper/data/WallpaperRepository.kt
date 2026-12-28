@@ -56,6 +56,12 @@ class WallpaperRepository(private val context: Context) {
                 borderSortOrder = BorderSortOrder.LONGEST_OUTSIDE
             )
         }
+        if (cfg.configVersion < 4) {
+            cfg = cfg.copy(
+                borderWidthDp = 2.0f,
+                borderGapDp = 0f
+            )
+        }
         return if (cfg.configVersion < CURRENT_CONFIG_VERSION) {
             state.copy(config = cfg.copy(configVersion = CURRENT_CONFIG_VERSION))
         } else {
@@ -143,6 +149,6 @@ class WallpaperRepository(private val context: Context) {
     }
 
     companion object {
-        private const val CURRENT_CONFIG_VERSION = 3
+        private const val CURRENT_CONFIG_VERSION = 4
     }
 }

@@ -101,8 +101,8 @@ fun BordersTab(
                 MinimalSliderRow(
                     title = "Độ dày viền",
                     valueLabel = String.format("%.1f dp", config.borderWidthDp),
-                    value = config.borderWidthDp.coerceIn(1.5f, 12f),
-                    range = 1.5f..12f,
+                    value = config.borderWidthDp.coerceIn(1.0f, 8.0f),
+                    range = 1.0f..8.0f,
                     onValueChange = { v -> onUpdateConfig { it.copy(borderWidthDp = (v * 2f).roundToInt() / 2f) } }
                 )
                 MinimalDivider(modifier = Modifier.padding(vertical = 8.dp))

@@ -63,7 +63,7 @@ data class WallpaperConfig(
     val configVersion: Int = 1,
     val layoutMode: BorderLayoutMode = BorderLayoutMode.CONCENTRIC,
     val borderSortOrder: BorderSortOrder = BorderSortOrder.LONGEST_OUTSIDE,
-    val borderWidthDp: Float = 3.5f,
+    val borderWidthDp: Float = 2.0f,
     val borderGapDp: Float = 0f,
     val cornerRadiusDp: Float = 36f,
     val showUnfilledTrack: Boolean = true,

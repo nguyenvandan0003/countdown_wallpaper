@@ -335,7 +335,7 @@ class CountdownCanvasRenderer {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
         val cornerPx = config.cornerRadiusDp * density
-        val outerMarginPx = 2.5f * density
+        val outerMarginPx = 1.5f * density
 
         statuses.forEachIndexed { index, status ->
             val layer = BorderGeometryCalculator.computeConcentricLayer(
@@ -446,7 +446,7 @@ class CountdownCanvasRenderer {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
         val cornerPadPx = max(config.cornerRadiusDp * density, 18f * density)
-        val outerMarginPx = 2.5f * density
+        val outerMarginPx = 1.5f * density
 
         val grouped = statuses.groupBy { it.event.edgePosition }
 
