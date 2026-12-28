@@ -7,6 +7,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
+import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
@@ -18,6 +19,7 @@ import com.dan.countdownwallpaper.domain.CountdownStatus
 import com.dan.countdownwallpaper.model.BackgroundType
 import com.dan.countdownwallpaper.model.BorderLayoutMode
 import com.dan.countdownwallpaper.model.CenterTextMode
+import com.dan.countdownwallpaper.model.CountdownPresets
 import com.dan.countdownwallpaper.model.EdgePosition
 import com.dan.countdownwallpaper.model.WallpaperConfig
 import com.dan.countdownwallpaper.model.WallpaperState
@@ -30,8 +32,14 @@ class CountdownCanvasRenderer {
 
     private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-    // Reusable drawing objects to avoid per-frame allocations
+    private val lightTypeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+    private val thinTypeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
+    private val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    private val regularTypeface = Typeface.create("sans-serif", Typeface.NORMAL)
+
+    // Reusable drawing objects to minimize per-frame allocations
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ambientPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -48,8 +56,17 @@ class CountdownCanvasRenderer {
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val specularPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
+    }
+    private val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
     }
     private val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -57,17 +74,14 @@ class CountdownCanvasRenderer {
     private val pillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-    }
-    private val subTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(200, 255, 255, 255)
-    }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val subTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val fullPath = Path()
     private val activePath = Path()
     private val pathMeasure = PathMeasure()
     private val arcRect = RectF()
+    private val barRect = RectF()
     private val pillRect = RectF()
     private val srcRect = Rect()
     private val dstRect = RectF()
@@ -91,12 +105,15 @@ class CountdownCanvasRenderer {
         val effectiveDensity = density * scaleFactor
         val config = state.config
 
-        drawBackground(canvas, width, height, config)
-
         val enabledStatuses = state.events
             .filter { it.isEnabled }
             .sortedBy { it.sortOrder }
             .map { CountdownCalculator.compute(it, now, config.drainMode) }
+
+        val isLightBg = config.backgroundType != BackgroundType.IMAGE &&
+            isColorLight(config.backgroundColorArgb.toInt())
+
+        drawBackground(canvas, width, height, config, enabledStatuses, isLightBg)
 
         if (enabledStatuses.isNotEmpty()) {
             when (config.layoutMode) {
@@ -106,7 +123,8 @@ class CountdownCanvasRenderer {
                     height = height,
                     density = effectiveDensity,
                     config = config,
-                    statuses = enabledStatuses
+                    statuses = enabledStatuses,
+                    isLightBg = isLightBg
                 )
                 BorderLayoutMode.PER_EDGE -> drawPerEdgeBorders(
                     canvas = canvas,
@@ -114,7 +132,8 @@ class CountdownCanvasRenderer {
                     height = height,
                     density = effectiveDensity,
                     config = config,
-                    statuses = enabledStatuses
+                    statuses = enabledStatuses,
+                    isLightBg = isLightBg
                 )
             }
         }
@@ -126,7 +145,8 @@ class CountdownCanvasRenderer {
                 height = height,
                 density = effectiveDensity,
                 config = config,
-                statuses = enabledStatuses
+                statuses = enabledStatuses,
+                isLightBg = isLightBg
             )
         }
     }
@@ -135,23 +155,27 @@ class CountdownCanvasRenderer {
         canvas: Canvas,
         width: Float,
         height: Float,
-        config: WallpaperConfig
+        config: WallpaperConfig,
+        statuses: List<CountdownStatus>,
+        isLightBg: Boolean
     ) {
         when (config.backgroundType) {
             BackgroundType.SOLID -> {
                 bgPaint.shader = null
                 bgPaint.color = config.backgroundColorArgb.toInt()
                 canvas.drawRect(0f, 0f, width, height, bgPaint)
+                drawAmbientAurora(canvas, width, height, statuses, isLightBg, subtle = true)
             }
             BackgroundType.GRADIENT -> {
                 bgPaint.shader = LinearGradient(
-                    0f, 0f, width * 0.4f, height,
+                    0f, 0f, width * 0.35f, height,
                     config.backgroundColorArgb.toInt(),
                     config.gradientEndColorArgb.toInt(),
                     Shader.TileMode.CLAMP
                 )
                 canvas.drawRect(0f, 0f, width, height, bgPaint)
                 bgPaint.shader = null
+                drawAmbientAurora(canvas, width, height, statuses, isLightBg, subtle = false)
             }
             BackgroundType.IMAGE -> {
                 val bmp = resolveBackgroundBitmap(config.backgroundImagePath, width.toInt(), height.toInt())
@@ -166,9 +190,66 @@ class CountdownCanvasRenderer {
                     bgPaint.shader = null
                     bgPaint.color = config.backgroundColorArgb.toInt()
                     canvas.drawRect(0f, 0f, width, height, bgPaint)
+                    drawAmbientAurora(canvas, width, height, statuses, isLightBg, subtle = false)
                 }
             }
         }
+    }
+
+    /**
+     * Casts ultra-soft ambient radial light pools tinted by the top 2 active countdown events
+     * to create a refined, atmospheric Minimal Editorial depth without clutter.
+     */
+    private fun drawAmbientAurora(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        statuses: List<CountdownStatus>,
+        isLightBg: Boolean,
+        subtle: Boolean
+    ) {
+        if (statuses.isEmpty()) return
+
+        val baseAlpha = when {
+            isLightBg && subtle -> 14
+            isLightBg -> 22
+            subtle -> 18
+            else -> 32
+        }
+
+        val primaryColor = statuses.first().event.colorArgb.toInt()
+        val r1 = max(width, height) * 0.58f
+        ambientPaint.shader = RadialGradient(
+            width * 0.85f,
+            height * 0.18f,
+            r1,
+            intArrayOf(
+                withAlpha(primaryColor, baseAlpha),
+                withAlpha(primaryColor, baseAlpha / 3),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, width, height, ambientPaint)
+
+        val secondaryColor = (statuses.getOrNull(1)?.event?.colorArgb
+            ?: CountdownPresets.companionGradientColor(statuses.first().event.colorArgb)).toInt()
+        val r2 = max(width, height) * 0.54f
+        ambientPaint.shader = RadialGradient(
+            width * 0.14f,
+            height * 0.80f,
+            r2,
+            intArrayOf(
+                withAlpha(secondaryColor, (baseAlpha * 0.85f).toInt()),
+                withAlpha(secondaryColor, (baseAlpha * 0.25f).toInt()),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, width, height, ambientPaint)
+        ambientPaint.shader = null
     }
 
     private fun drawCenterCropBitmap(canvas: Canvas, bitmap: Bitmap, viewW: Float, viewH: Float) {
@@ -210,7 +291,8 @@ class CountdownCanvasRenderer {
         height: Float,
         density: Float,
         config: WallpaperConfig,
-        statuses: List<CountdownStatus>
+        statuses: List<CountdownStatus>,
+        isLightBg: Boolean
     ) {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
@@ -239,10 +321,16 @@ class CountdownCanvasRenderer {
             )
 
             val eventColor = status.event.colorArgb.toInt()
+            val companionColor = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
 
+            // Hairline unfilled rail for refined contrast
             if (config.showUnfilledTrack) {
-                trackPaint.strokeWidth = strokePx
-                trackPaint.color = withAlpha(eventColor, 38)
+                trackPaint.strokeWidth = max(1f * density, strokePx * 0.28f)
+                trackPaint.color = if (isLightBg) {
+                    withAlpha(eventColor, 34)
+                } else {
+                    withAlpha(Color.WHITE, 26)
+                }
                 canvas.drawPath(fullPath, trackPaint)
             }
 
@@ -254,18 +342,38 @@ class CountdownCanvasRenderer {
                 activePath.reset()
                 pathMeasure.getSegment(0f, activeLen, activePath, true)
 
-                if (config.glowEnabled) {
-                    drawGlowingPath(canvas, activePath, eventColor, strokePx)
+                val borderShader = LinearGradient(
+                    layer.left, layer.top, layer.right, layer.bottom,
+                    companionColor, eventColor, Shader.TileMode.CLAMP
+                )
+
+                if (config.glowEnabled && !isLightBg) {
+                    drawRefinedGlowPath(canvas, activePath, eventColor, strokePx)
                 }
 
                 activePaint.strokeWidth = strokePx
-                activePaint.color = eventColor
+                activePaint.shader = borderShader
                 canvas.drawPath(activePath, activePaint)
+                activePaint.shader = null
 
-                // Highlight dot at the moving tip
+                // Subtle specular inner sheen on dark backgrounds
+                if (!isLightBg) {
+                    specularPaint.strokeWidth = max(0.8f * density, strokePx * 0.24f)
+                    specularPaint.color = Color.argb(72, 255, 255, 255)
+                    canvas.drawPath(activePath, specularPaint)
+                }
+
+                // Comet-head luminous tip
                 if (pathMeasure.getPosTan(activeLen, tipPos, null)) {
-                    dotPaint.color = Color.WHITE
-                    canvas.drawCircle(tipPos[0], tipPos[1], strokePx * 0.42f, dotPaint)
+                    drawCometTip(
+                        canvas = canvas,
+                        x = tipPos[0],
+                        y = tipPos[1],
+                        accentColor = eventColor,
+                        strokePx = strokePx,
+                        glowEnabled = config.glowEnabled && !isLightBg,
+                        isLightBg = isLightBg
+                    )
 
                     if (config.showEdgeLabels && statuses.size <= 5) {
                         val label = "${status.event.title.take(10)} · ${status.remainingDays}d"
@@ -278,7 +386,8 @@ class CountdownCanvasRenderer {
                             density = density,
                             boundsW = width,
                             boundsH = height,
-                            insetPadding = layer.left + strokePx * 2f
+                            insetPadding = layer.left + strokePx * 2.2f,
+                            isLightBg = isLightBg
                         )
                     }
                 }
@@ -292,12 +401,13 @@ class CountdownCanvasRenderer {
         height: Float,
         density: Float,
         config: WallpaperConfig,
-        statuses: List<CountdownStatus>
+        statuses: List<CountdownStatus>,
+        isLightBg: Boolean
     ) {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
-        val cornerPadPx = max(config.cornerRadiusDp * density, 16f * density)
-        val outerMarginPx = 3f * density
+        val cornerPadPx = max(config.cornerRadiusDp * density, 18f * density)
+        val outerMarginPx = 5f * density
 
         val grouped = statuses.groupBy { it.event.edgePosition }
 
@@ -316,10 +426,15 @@ class CountdownCanvasRenderer {
                 )
 
                 val eventColor = status.event.colorArgb.toInt()
+                val companionColor = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
 
                 if (config.showUnfilledTrack) {
-                    trackPaint.strokeWidth = strokePx
-                    trackPaint.color = withAlpha(eventColor, 42)
+                    trackPaint.strokeWidth = max(1f * density, strokePx * 0.28f)
+                    trackPaint.color = if (isLightBg) {
+                        withAlpha(eventColor, 34)
+                    } else {
+                        withAlpha(Color.WHITE, 26)
+                    }
                     canvas.drawLine(
                         seg.trackStartX, seg.trackStartY,
                         seg.trackEndX, seg.trackEndY,
@@ -328,8 +443,8 @@ class CountdownCanvasRenderer {
                 }
 
                 if (status.remainingFraction > 0.002f) {
-                    if (config.glowEnabled) {
-                        drawGlowingLine(
+                    if (config.glowEnabled && !isLightBg) {
+                        drawRefinedGlowLine(
                             canvas,
                             seg.activeStartX, seg.activeStartY,
                             seg.activeEndX, seg.activeEndY,
@@ -339,27 +454,49 @@ class CountdownCanvasRenderer {
                     }
 
                     activePaint.strokeWidth = strokePx
-                    activePaint.color = eventColor
+                    activePaint.shader = LinearGradient(
+                        seg.activeStartX, seg.activeStartY,
+                        seg.activeEndX, seg.activeEndY,
+                        companionColor, eventColor, Shader.TileMode.CLAMP
+                    )
                     canvas.drawLine(
                         seg.activeStartX, seg.activeStartY,
                         seg.activeEndX, seg.activeEndY,
                         activePaint
                     )
+                    activePaint.shader = null
 
-                    dotPaint.color = Color.WHITE
-                    canvas.drawCircle(seg.activeEndX, seg.activeEndY, strokePx * 0.42f, dotPaint)
+                    if (!isLightBg) {
+                        specularPaint.strokeWidth = max(0.8f * density, strokePx * 0.24f)
+                        specularPaint.color = Color.argb(72, 255, 255, 255)
+                        canvas.drawLine(
+                            seg.activeStartX, seg.activeStartY,
+                            seg.activeEndX, seg.activeEndY,
+                            specularPaint
+                        )
+                    }
+
+                    drawCometTip(
+                        canvas = canvas,
+                        x = seg.activeEndX,
+                        y = seg.activeEndY,
+                        accentColor = eventColor,
+                        strokePx = strokePx,
+                        glowEnabled = config.glowEnabled && !isLightBg,
+                        isLightBg = isLightBg
+                    )
 
                     if (config.showEdgeLabels) {
                         val label = "${status.event.title.take(10)} · ${status.remainingDays}d"
-                        val offset = strokePx * 2.4f
+                        val offset = strokePx * 2.5f
                         val labelX = when (edge) {
-                            EdgePosition.LEFT -> seg.activeEndX + offset * 2.2f
-                            EdgePosition.RIGHT -> seg.activeEndX - offset * 2.2f
+                            EdgePosition.LEFT -> seg.activeEndX + offset * 2.4f
+                            EdgePosition.RIGHT -> seg.activeEndX - offset * 2.4f
                             else -> seg.activeEndX
                         }
                         val labelY = when (edge) {
-                            EdgePosition.TOP -> seg.activeEndY + offset * 1.4f
-                            EdgePosition.BOTTOM -> seg.activeEndY - offset * 1.4f
+                            EdgePosition.TOP -> seg.activeEndY + offset * 1.6f
+                            EdgePosition.BOTTOM -> seg.activeEndY - offset * 1.6f
                             else -> seg.activeEndY
                         }
                         drawCompactPill(
@@ -371,7 +508,8 @@ class CountdownCanvasRenderer {
                             density = density,
                             boundsW = width,
                             boundsH = height,
-                            insetPadding = 12f * density
+                            insetPadding = 14f * density,
+                            isLightBg = isLightBg
                         )
                     }
                 }
@@ -385,139 +523,287 @@ class CountdownCanvasRenderer {
         height: Float,
         density: Float,
         config: WallpaperConfig,
-        statuses: List<CountdownStatus>
+        statuses: List<CountdownStatus>,
+        isLightBg: Boolean
     ) {
         val centerX = width / 2f
-        val centerY = height * config.centerVerticalBias.coerceIn(0.2f, 0.8f)
+        val centerY = height * config.centerVerticalBias.coerceIn(0.22f, 0.78f)
+        val primaryInk = if (isLightBg) Color.rgb(15, 23, 42) else Color.WHITE
+        val secondaryInk = if (isLightBg) Color.argb(150, 15, 23, 42) else Color.argb(165, 255, 255, 255)
+        val subtleDivider = if (isLightBg) Color.argb(30, 15, 23, 42) else Color.argb(32, 255, 255, 255)
+
+        // Soft feathered radial scrim behind text only when using an image background
+        if (config.backgroundType == BackgroundType.IMAGE) {
+            val scrimRadius = min(width, height) * 0.48f
+            ambientPaint.shader = RadialGradient(
+                centerX, centerY, scrimRadius,
+                intArrayOf(Color.argb(110, 0, 0, 0), Color.TRANSPARENT),
+                floatArrayOf(0.25f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(centerX, centerY, scrimRadius, ambientPaint)
+            ambientPaint.shader = null
+        }
 
         when (config.centerTextMode) {
             CenterTextMode.HIDDEN -> return
             CenterTextMode.PRIMARY_ONLY -> {
                 val primary = statuses.first()
-                val primaryColor = primary.event.colorArgb.toInt()
-                val isLightBg = config.backgroundType != BackgroundType.IMAGE &&
-                    isColorLight(config.backgroundColorArgb.toInt())
-                val mainTextColor = if (isLightBg) Color.rgb(15, 23, 42) else Color.WHITE
-                val metaTextColor = if (isLightBg) Color.argb(180, 15, 23, 42) else Color.argb(190, 255, 255, 255)
-                val shadowColor = if (isLightBg) Color.TRANSPARENT else Color.argb(140, 0, 0, 0)
+                val accentColor = primary.event.colorArgb.toInt()
+                val companionColor = CountdownPresets.companionGradientColor(primary.event.colorArgb).toInt()
 
+                // Sculpted large editorial day number
+                val numSize = 86f * density
                 textPaint.textAlign = Paint.Align.CENTER
-                textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textPaint.textSize = 68f * density
-                textPaint.color = mainTextColor
-                textPaint.setShadowLayer(12f * density, 0f, 3f * density, shadowColor)
+                textPaint.typeface = thinTypeface
+                textPaint.letterSpacing = -0.04f
+                textPaint.textSize = numSize
+                textPaint.shader = LinearGradient(
+                    centerX, centerY - numSize * 0.8f,
+                    centerX, centerY + numSize * 0.1f,
+                    primaryInk,
+                    withAlpha(primaryInk, 185),
+                    Shader.TileMode.CLAMP
+                )
                 canvas.drawText(primary.remainingDays.toString(), centerX, centerY, textPaint)
+                textPaint.shader = null
+                textPaint.letterSpacing = 0f
 
+                // Tracked-out uppercase label
                 subTextPaint.textAlign = Paint.Align.CENTER
-                subTextPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                subTextPaint.textSize = 18f * density
-                subTextPaint.color = primaryColor
-                subTextPaint.setShadowLayer(6f * density, 0f, 2f * density, shadowColor)
-                val subtitle = if (primary.isCompleted) {
-                    "Đã đến ${primary.event.title}!"
+                subTextPaint.typeface = mediumTypeface
+                subTextPaint.letterSpacing = 0.18f
+                subTextPaint.textSize = 11.5f * density
+                subTextPaint.color = accentColor
+                val label = if (primary.isCompleted) {
+                    "HÔM NAY · ${primary.event.title.uppercase()}"
                 } else {
-                    "ngày đến ${primary.event.title}"
+                    "NGÀY ĐẾN ${primary.event.title.uppercase()}"
                 }
-                canvas.drawText(subtitle, centerX, centerY + 28f * density, subTextPaint)
+                canvas.drawText(label, centerX, centerY + 26f * density, subTextPaint)
+                subTextPaint.letterSpacing = 0f
 
-                subTextPaint.typeface = Typeface.DEFAULT
-                subTextPaint.textSize = 13f * density
-                subTextPaint.color = metaTextColor
+                // Minimal horizontal accent hairline
+                val lineHalfW = 24f * density
+                dividerPaint.strokeWidth = 2f * density
+                dividerPaint.shader = LinearGradient(
+                    centerX - lineHalfW, 0f, centerX + lineHalfW, 0f,
+                    companionColor, accentColor, Shader.TileMode.CLAMP
+                )
+                canvas.drawLine(
+                    centerX - lineHalfW, centerY + 40f * density,
+                    centerX + lineHalfW, centerY + 40f * density,
+                    dividerPaint
+                )
+                dividerPaint.shader = null
+
+                // Delicate date & percentage metadata
+                subTextPaint.typeface = regularTypeface
+                subTextPaint.textSize = 11.5f * density
+                subTextPaint.color = secondaryInk
                 val pct = (primary.remainingFraction * 100).toInt()
-                val meta = "${primary.effectiveTargetDate.format(dateFormatter)}  •  Còn $pct% (${primary.remainingDays}/${primary.totalDays} ngày)"
-                canvas.drawText(meta, centerX, centerY + 50f * density, subTextPaint)
-                textPaint.clearShadowLayer()
-                subTextPaint.clearShadowLayer()
+                val meta = "${primary.effectiveTargetDate.format(dateFormatter)}  ·  $pct%"
+                canvas.drawText(meta, centerX, centerY + 60f * density, subTextPaint)
             }
             CenterTextMode.ACTIVE_LIST -> {
                 val visibleList = statuses.take(5)
-                val rowHeight = 44f * density
-                val cardPaddingV = 14f * density
-                val cardPaddingH = 18f * density
-                val cardWidth = min(width * 0.76f, 320f * density)
-                val cardHeight = visibleList.size * rowHeight + cardPaddingV * 2f
+                val blockWidth = min(width * 0.72f, 300f * density)
+                val left = centerX - blockWidth / 2f
+                val right = centerX + blockWidth / 2f
 
-                val left = centerX - cardWidth / 2f
-                val top = centerY - cardHeight / 2f
-                pillRect.set(left, top, left + cardWidth, top + cardHeight)
+                // Measure total height: Hero first item + compact secondary items
+                val heroHeight = 76f * density
+                val secondaryRowHeight = 46f * density
+                val secondaryCount = max(0, visibleList.size - 1)
+                val totalHeight = heroHeight + secondaryCount * secondaryRowHeight
+                val startY = centerY - totalHeight / 2f
 
-                pillBgPaint.color = Color.argb(128, 10, 14, 26)
-                canvas.drawRoundRect(pillRect, 20f * density, 20f * density, pillBgPaint)
+                // 1) Hero top event (floating, borderless editorial typography)
+                val hero = visibleList.first()
+                val heroAccent = hero.event.colorArgb.toInt()
+                val heroCompanion = CountdownPresets.companionGradientColor(hero.event.colorArgb).toInt()
 
-                pillStrokePaint.strokeWidth = 1f * density
-                pillStrokePaint.color = Color.argb(50, 255, 255, 255)
-                canvas.drawRoundRect(pillRect, 20f * density, 20f * density, pillStrokePaint)
+                // Slim rounded vertical accent bar on the left
+                val barW = 3.2f * density
+                val heroBarTop = startY + 8f * density
+                val heroBarBottom = startY + 52f * density
+                barRect.set(left, heroBarTop, left + barW, heroBarBottom)
+                fillPaint.shader = LinearGradient(
+                    left, heroBarTop, left, heroBarBottom,
+                    heroCompanion, heroAccent, Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(barRect, barW / 2f, barW / 2f, fillPaint)
+                fillPaint.shader = null
 
-                visibleList.forEachIndexed { idx, status ->
-                    val rowCenterY = top + cardPaddingV + rowHeight * idx + rowHeight / 2f
-                    val dotX = left + cardPaddingH + 5f * density
-                    val colorInt = status.event.colorArgb.toInt()
+                // Title & date on the left
+                val textLeft = left + 14f * density
+                textPaint.textAlign = Paint.Align.LEFT
+                textPaint.typeface = mediumTypeface
+                textPaint.textSize = 16.5f * density
+                textPaint.color = primaryInk
+                canvas.drawText(hero.event.title.take(18), textLeft, startY + 26f * density, textPaint)
 
-                    dotPaint.color = colorInt
-                    canvas.drawCircle(dotX, rowCenterY, 5.5f * density, dotPaint)
+                subTextPaint.textAlign = Paint.Align.LEFT
+                subTextPaint.typeface = regularTypeface
+                subTextPaint.textSize = 11.5f * density
+                subTextPaint.color = secondaryInk
+                val heroPct = (hero.remainingFraction * 100).toInt()
+                canvas.drawText(
+                    "${hero.effectiveTargetDate.format(dateFormatter)}  ·  $heroPct%",
+                    textLeft,
+                    startY + 45f * density,
+                    subTextPaint
+                )
+
+                // Large sculpted tabular day count on the right
+                textPaint.textAlign = Paint.Align.RIGHT
+                textPaint.typeface = lightTypeface
+                textPaint.textSize = 42f * density
+                textPaint.color = primaryInk
+                val heroDaysText = if (hero.isCompleted) "0" else hero.remainingDays.toString()
+                canvas.drawText(heroDaysText, right, startY + 41f * density, textPaint)
+
+                subTextPaint.textAlign = Paint.Align.RIGHT
+                subTextPaint.typeface = mediumTypeface
+                subTextPaint.letterSpacing = 0.12f
+                subTextPaint.textSize = 9.5f * density
+                subTextPaint.color = heroAccent
+                canvas.drawText(
+                    if (hero.isCompleted) "HÔM NAY" else "NGÀY",
+                    right,
+                    startY + 55f * density,
+                    subTextPaint
+                )
+                subTextPaint.letterSpacing = 0f
+
+                // Razor-thin inline progress hairline under hero
+                val lineY = startY + heroHeight - 10f * density
+                dividerPaint.strokeWidth = 1.5f * density
+                dividerPaint.color = subtleDivider
+                canvas.drawLine(left, lineY, right, lineY, dividerPaint)
+
+                if (hero.remainingFraction > 0.01f) {
+                    val activeEnd = left + (right - left) * hero.remainingFraction
+                    dividerPaint.color = Color.WHITE
+                    dividerPaint.strokeWidth = 2f * density
+                    dividerPaint.shader = LinearGradient(
+                        left, lineY, activeEnd, lineY,
+                        heroCompanion, heroAccent, Shader.TileMode.CLAMP
+                    )
+                    canvas.drawLine(left, lineY, activeEnd, lineY, dividerPaint)
+                    dividerPaint.shader = null
+                }
+
+                // 2) Secondary events (clean airy rows)
+                for (i in 1 until visibleList.size) {
+                    val status = visibleList[i]
+                    val rowTop = startY + heroHeight + (i - 1) * secondaryRowHeight
+                    val rowCenterY = rowTop + secondaryRowHeight / 2f
+                    val accent = status.event.colorArgb.toInt()
+                    val companion = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
+
+                    // Slim vertical color pill
+                    val secBarH = 22f * density
+                    barRect.set(left, rowCenterY - secBarH / 2f, left + barW, rowCenterY + secBarH / 2f)
+                    fillPaint.shader = LinearGradient(
+                        left, barRect.top, left, barRect.bottom,
+                        companion, accent, Shader.TileMode.CLAMP
+                    )
+                    canvas.drawRoundRect(barRect, barW / 2f, barW / 2f, fillPaint)
+                    fillPaint.shader = null
 
                     // Title
                     textPaint.textAlign = Paint.Align.LEFT
-                    textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textPaint.textSize = 14.5f * density
-                    textPaint.color = Color.WHITE
-                    val titleText = status.event.title.take(18)
-                    canvas.drawText(titleText, dotX + 14f * density, rowCenterY - 2f * density, textPaint)
+                    textPaint.typeface = mediumTypeface
+                    textPaint.textSize = 13.5f * density
+                    textPaint.color = withAlpha(primaryInk, 235)
+                    canvas.drawText(status.event.title.take(18), textLeft, rowCenterY - 1f * density, textPaint)
 
-                    // Target date + %
+                    // Date + %
                     subTextPaint.textAlign = Paint.Align.LEFT
-                    subTextPaint.typeface = Typeface.DEFAULT
-                    subTextPaint.textSize = 11f * density
-                    subTextPaint.color = Color.argb(170, 255, 255, 255)
+                    subTextPaint.typeface = regularTypeface
+                    subTextPaint.textSize = 10.5f * density
+                    subTextPaint.color = secondaryInk
                     val pct = (status.remainingFraction * 100).toInt()
                     canvas.drawText(
-                        "${status.effectiveTargetDate.format(dateFormatter)} · $pct%",
-                        dotX + 14f * density,
+                        "${status.effectiveTargetDate.format(dateFormatter)}  ·  $pct%",
+                        textLeft,
                         rowCenterY + 13f * density,
                         subTextPaint
                     )
 
-                    // Remaining days right-aligned
+                    // Days count right-aligned
                     textPaint.textAlign = Paint.Align.RIGHT
-                    textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textPaint.textSize = 17f * density
-                    textPaint.color = colorInt
-                    val daysLabel = if (status.isCompleted) "Hôm nay" else "${status.remainingDays}d"
-                    canvas.drawText(daysLabel, left + cardWidth - cardPaddingH, rowCenterY + 5f * density, textPaint)
+                    textPaint.typeface = lightTypeface
+                    textPaint.textSize = 20f * density
+                    textPaint.color = accent
+                    val daysStr = if (status.isCompleted) "0d" else "${status.remainingDays}d"
+                    canvas.drawText(daysStr, right, rowCenterY + 6f * density, textPaint)
+
+                    // Hairline divider between secondary rows
+                    if (i < visibleList.lastIndex) {
+                        val divY = rowTop + secondaryRowHeight - 1f * density
+                        dividerPaint.strokeWidth = 0.7f * density
+                        dividerPaint.color = subtleDivider
+                        canvas.drawLine(textLeft, divY, right, divY, dividerPaint)
+                    }
                 }
             }
         }
     }
 
-    private fun drawGlowingPath(canvas: Canvas, path: Path, color: Int, baseStrokePx: Float) {
-        val passes = arrayOf(
-            Pair(3.0f, 22),
-            Pair(2.0f, 48),
-            Pair(1.4f, 88)
-        )
-        for ((mult, alpha) in passes) {
-            glowPaint.strokeWidth = baseStrokePx * mult
-            glowPaint.color = withAlpha(color, alpha)
-            canvas.drawPath(path, glowPaint)
-        }
+    private fun drawRefinedGlowPath(canvas: Canvas, path: Path, color: Int, baseStrokePx: Float) {
+        glowPaint.strokeWidth = baseStrokePx * 2.5f
+        glowPaint.color = withAlpha(color, 18)
+        canvas.drawPath(path, glowPaint)
+
+        glowPaint.strokeWidth = baseStrokePx * 1.55f
+        glowPaint.color = withAlpha(color, 44)
+        canvas.drawPath(path, glowPaint)
     }
 
-    private fun drawGlowingLine(
+    private fun drawRefinedGlowLine(
         canvas: Canvas,
         x1: Float, y1: Float, x2: Float, y2: Float,
         color: Int,
         baseStrokePx: Float
     ) {
-        val passes = arrayOf(
-            Pair(3.0f, 22),
-            Pair(2.0f, 48),
-            Pair(1.4f, 88)
-        )
-        for ((mult, alpha) in passes) {
-            glowPaint.strokeWidth = baseStrokePx * mult
-            glowPaint.color = withAlpha(color, alpha)
-            canvas.drawLine(x1, y1, x2, y2, glowPaint)
+        glowPaint.strokeWidth = baseStrokePx * 2.5f
+        glowPaint.color = withAlpha(color, 18)
+        canvas.drawLine(x1, y1, x2, y2, glowPaint)
+
+        glowPaint.strokeWidth = baseStrokePx * 1.55f
+        glowPaint.color = withAlpha(color, 44)
+        canvas.drawLine(x1, y1, x2, y2, glowPaint)
+    }
+
+    private fun drawCometTip(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        accentColor: Int,
+        strokePx: Float,
+        glowEnabled: Boolean,
+        isLightBg: Boolean
+    ) {
+        if (glowEnabled) {
+            val haloRadius = strokePx * 2.3f
+            fillPaint.shader = RadialGradient(
+                x, y, haloRadius,
+                intArrayOf(
+                    withAlpha(Color.WHITE, 175),
+                    withAlpha(accentColor, 110),
+                    Color.TRANSPARENT
+                ),
+                floatArrayOf(0f, 0.42f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(x, y, haloRadius, fillPaint)
+            fillPaint.shader = null
         }
+
+        fillPaint.color = if (isLightBg) accentColor else Color.WHITE
+        canvas.drawCircle(x, y, strokePx * 0.48f, fillPaint)
     }
 
     private fun drawCompactPill(
@@ -529,29 +815,36 @@ class CountdownCanvasRenderer {
         density: Float,
         boundsW: Float,
         boundsH: Float,
-        insetPadding: Float
+        insetPadding: Float,
+        isLightBg: Boolean
     ) {
         subTextPaint.textAlign = Paint.Align.CENTER
-        subTextPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        subTextPaint.textSize = 10.5f * density
-        subTextPaint.color = Color.WHITE
+        subTextPaint.typeface = mediumTypeface
+        subTextPaint.textSize = 10f * density
+        subTextPaint.color = if (isLightBg) Color.rgb(15, 23, 42) else Color.WHITE
 
         val textW = subTextPaint.measureText(text)
         val padH = 8f * density
         val padV = 4f * density
         val pillW = textW + padH * 2f
-        val pillH = 14f * density + padV * 2f
+        val pillH = 13f * density + padV * 2f
 
         val safeMargin = max(insetPadding, 8f * density)
-        val cx = anchorX.coerceIn(safeMargin + pillW / 2f, max(safeMargin + pillW / 2f, boundsW - safeMargin - pillW / 2f))
-        val cy = anchorY.coerceIn(safeMargin + pillH / 2f, max(safeMargin + pillH / 2f, boundsH - safeMargin - pillH / 2f))
+        val cx = anchorX.coerceIn(
+            safeMargin + pillW / 2f,
+            max(safeMargin + pillW / 2f, boundsW - safeMargin - pillW / 2f)
+        )
+        val cy = anchorY.coerceIn(
+            safeMargin + pillH / 2f,
+            max(safeMargin + pillH / 2f, boundsH - safeMargin - pillH / 2f)
+        )
 
         pillRect.set(cx - pillW / 2f, cy - pillH / 2f, cx + pillW / 2f, cy + pillH / 2f)
-        pillBgPaint.color = Color.argb(185, 12, 16, 28)
+        pillBgPaint.color = if (isLightBg) Color.argb(220, 255, 255, 255) else Color.argb(185, 8, 12, 22)
         canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillBgPaint)
 
-        pillStrokePaint.strokeWidth = 1f * density
-        pillStrokePaint.color = withAlpha(accentColor, 200)
+        pillStrokePaint.strokeWidth = 0.8f * density
+        pillStrokePaint.color = withAlpha(accentColor, 175)
         canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillStrokePaint)
 
         val baseline = cy - (subTextPaint.descent() + subTextPaint.ascent()) / 2f

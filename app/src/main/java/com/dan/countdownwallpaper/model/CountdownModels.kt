@@ -54,16 +54,16 @@ data class CountdownEvent(
 @Serializable
 data class WallpaperConfig(
     val layoutMode: BorderLayoutMode = BorderLayoutMode.CONCENTRIC,
-    val borderWidthDp: Float = 6f,
-    val borderGapDp: Float = 4f,
-    val cornerRadiusDp: Float = 32f,
+    val borderWidthDp: Float = 4.5f,
+    val borderGapDp: Float = 5f,
+    val cornerRadiusDp: Float = 36f,
     val showUnfilledTrack: Boolean = true,
     val glowEnabled: Boolean = true,
     val drainMode: DrainMode = DrainMode.DAILY_STEP,
     val showEdgeLabels: Boolean = false,
     val backgroundType: BackgroundType = BackgroundType.GRADIENT,
-    val backgroundColorArgb: Long = 0xFF0A0E1A,
-    val gradientEndColorArgb: Long = 0xFF171F38,
+    val backgroundColorArgb: Long = 0xFF05070D,
+    val gradientEndColorArgb: Long = 0xFF0D1326,
     val backgroundImagePath: String? = null,
     val backgroundDimAlpha: Float = 0.45f,
     val centerTextMode: CenterTextMode = CenterTextMode.ACTIVE_LIST,
@@ -91,15 +91,28 @@ object CountdownPresets {
 
     val backgroundPalette: List<Long> = listOf(
         0xFF000000, // Pure AMOLED Black
-        0xFF0A0E1A, // Midnight Navy
-        0xFF171F38, // Deep Slate Blue
-        0xFF1A1025, // Dark Plum
-        0xFF0D1F1C, // Deep Forest
-        0xFF1E293B, // Slate 800
-        0xFFFFFFFF, // Pure White
-        0xFFF1F5F9, // Cool Light Gray
-        0xFFFFF8E1  // Warm Cream
+        0xFF05070D, // Deep Obsidian
+        0xFF0D1326, // Midnight Indigo
+        0xFF150E24, // Deep Plum
+        0xFF091A18, // Deep Emerald Night
+        0xFF1A2234, // Cool Slate
+        0xFFFFFFFF, // Pure Alabaster
+        0xFFF3F6FA, // Soft Porcelain
+        0xFFFAF6EE  // Warm Ivory
     )
+
+    fun companionGradientColor(primaryArgb: Long): Long = when (primaryArgb) {
+        0xFFFF5252L -> 0xFFFFB74DL // Coral Red -> Warm Gold
+        0xFFFFAB40L -> 0xFFFF5252L // Amber -> Coral
+        0xFFFFD740L -> 0xFFFF8A65L // Gold -> Peach
+        0xFF69F0AEL -> 0xFF00BFA5L // Mint -> Deep Teal
+        0xFF00E5FFL -> 0xFF536DFEL // Neon Cyan -> Electric Indigo
+        0xFF448AFFL -> 0xFF7C4DFFL // Electric Blue -> Violet
+        0xFFB388FFL -> 0xFFFF80ABL // Soft Violet -> Rose
+        0xFFFF4081L -> 0xFFFFAB40L // Hot Pink -> Warm Amber
+        0xFFFFFFFFL -> 0xFF90CAF9L // White -> Ice Blue
+        else -> primaryArgb
+    }
 
     private val lunarNewYearDates: List<LocalDate> = listOf(
         LocalDate.of(2026, 2, 17),
