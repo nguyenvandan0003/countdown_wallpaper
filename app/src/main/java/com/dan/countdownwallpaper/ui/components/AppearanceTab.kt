@@ -177,7 +177,7 @@ private fun BackgroundColorRow(
                     .background(Color(argb))
                     .border(
                         width = if (isSelected) 2.5.dp else 1.2.dp,
-                        color = if (isSelected) Color(0xFF0082A3) else Color.White.copy(alpha = 0.85f),
+                        color = if (isSelected) Color(0xFF4F46E5) else Color.White.copy(alpha = 0.85f),
                         shape = CircleShape
                     )
                     .clickable { onSelect(argb) },

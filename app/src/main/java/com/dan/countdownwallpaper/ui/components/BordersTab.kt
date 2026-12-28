@@ -194,13 +194,13 @@ internal fun SliderSettingRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0x160082A3))
+                    .background(Color.White.copy(alpha = 0.62f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
                     valueLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF007796),
+                    color = Color(0xFF4F46E5),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -210,9 +210,9 @@ internal fun SliderSettingRow(
             onValueChange = onValueChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFF0082A3),
-                activeTrackColor = Color(0xFF0082A3),
-                inactiveTrackColor = Color(0x330082A3)
+                thumbColor = Color(0xFF4F46E5),
+                activeTrackColor = Color(0xFF4F46E5),
+                inactiveTrackColor = Color.White.copy(alpha = 0.55f)
             )
         )
     }
@@ -240,7 +240,7 @@ internal fun SwitchSettingRow(
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF64748B)
+                color = Color(0xFF334155)
             )
         }
         Switch(
@@ -248,10 +248,10 @@ internal fun SwitchSettingRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF0082A3),
+                checkedTrackColor = Color(0xFF4F46E5),
                 uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = Color(0xFFCBD5E1),
-                uncheckedBorderColor = Color.Transparent
+                uncheckedTrackColor = Color.White.copy(alpha = 0.55f),
+                uncheckedBorderColor = Color.White.copy(alpha = 0.85f)
             )
         )
     }

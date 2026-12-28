@@ -110,16 +110,16 @@ fun MainScreen(
                         val activeCount = state.events.count { it.isEnabled }
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0x1A0082A3))
-                                .border(1.dp, Color(0x330082A3), RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.62f))
+                                .border(1.dp, Color.White.copy(alpha = 0.92f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "$activeCount viền đang bật",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF007796)
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF4F46E5)
                             )
                         }
 

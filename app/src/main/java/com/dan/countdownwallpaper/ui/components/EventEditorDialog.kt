@@ -141,7 +141,9 @@ fun EventEditorDialog(
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 28.dp,
-            contentPadding = PaddingValues(20.dp)
+            contentPadding = PaddingValues(20.dp),
+            translucentAlphaTop = 0.88f,
+            translucentAlphaBottom = 0.78f
         ) {
             Column(
                 modifier = Modifier
@@ -250,7 +252,7 @@ fun EventEditorDialog(
                 Text(
                     text = "Chu kỳ viền: $totalDays ngày (mỗi ngày bớt 1/$totalDays chiều dài viền)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF007796),
+                    color = Color(0xFF4F46E5),
                     fontWeight = FontWeight.Medium
                 )
 
@@ -273,7 +275,7 @@ fun EventEditorDialog(
                                 .background(Color(argb))
                                 .border(
                                     width = if (isSelected) 2.5.dp else 1.2.dp,
-                                    color = if (isSelected) Color(0xFF0082A3) else Color.White,
+                                    color = if (isSelected) Color(0xFF4F46E5) else Color.White,
                                     shape = CircleShape
                                 )
                                 .clickable { selectedColor = argb },
@@ -332,7 +334,7 @@ fun EventEditorDialog(
                         onCheckedChange = { repeatYearly = it },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = Color(0xFF0082A3)
+                            checkedTrackColor = Color(0xFF4F46E5)
                         )
                     )
                 }

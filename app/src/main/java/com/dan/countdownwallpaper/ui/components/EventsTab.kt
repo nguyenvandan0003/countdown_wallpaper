@@ -2,6 +2,7 @@ package com.dan.countdownwallpaper.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -162,7 +163,7 @@ fun EventsTab(
                                     Icon(
                                         imageVector = Icons.Rounded.Repeat,
                                         contentDescription = "Lặp hàng năm",
-                                        tint = Color(0xFF0082A3),
+                                        tint = Color(0xFF4F46E5),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -200,10 +201,10 @@ fun EventsTab(
                             onCheckedChange = { onToggleEvent(event.id, it) },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = Color(0xFF0082A3),
+                                checkedTrackColor = Color(0xFF4F46E5),
                                 uncheckedThumbColor = Color.White,
-                                uncheckedTrackColor = Color(0xFFCBD5E1),
-                                uncheckedBorderColor = Color.Transparent
+                                uncheckedTrackColor = Color.White.copy(alpha = 0.55f),
+                                uncheckedBorderColor = Color.White.copy(alpha = 0.85f)
                             )
                         )
                     }
@@ -214,22 +215,23 @@ fun EventsTab(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(accentColor.copy(alpha = 0.14f))
+                            .height(7.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color.White.copy(alpha = 0.45f))
+                            .border(0.6.dp, Color.White.copy(alpha = 0.75f), RoundedCornerShape(4.dp))
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(status.remainingFraction.coerceIn(0f, 1f))
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .height(7.dp)
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(
                                     Brush.horizontalGradient(listOf(companionColor, accentColor))
                                 )
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -239,9 +241,10 @@ fun EventsTab(
                         Text(
                             text = "Còn ${status.remainingDays}/${status.totalDays} ngày",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF64748B)
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF334155)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassMiniIconButton(
                                 onClick = { onMoveEvent(event.id, -1) },
                                 enabled = index > 0
@@ -249,7 +252,7 @@ fun EventsTab(
                                 Icon(
                                     Icons.Rounded.ArrowUpward,
                                     contentDescription = "Đẩy lên",
-                                    tint = if (index > 0) Color(0xFF334155) else Color(0xFFCBD5E1),
+                                    tint = if (index > 0) Color(0xFF1E293B) else Color(0xFF94A3B8),
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -260,7 +263,7 @@ fun EventsTab(
                                 Icon(
                                     Icons.Rounded.ArrowDownward,
                                     contentDescription = "Đẩy xuống",
-                                    tint = if (index < sortedEvents.lastIndex) Color(0xFF334155) else Color(0xFFCBD5E1),
+                                    tint = if (index < sortedEvents.lastIndex) Color(0xFF1E293B) else Color(0xFF94A3B8),
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -271,7 +274,7 @@ fun EventsTab(
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = "Xóa",
-                                    tint = Color(0xFFE53935),
+                                    tint = Color(0xFFF43F5E),
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -289,14 +292,14 @@ private fun GlassMiniIconButton(
     enabled: Boolean,
     content: @Composable () -> Unit
 ) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
+    Box(
         modifier = Modifier
-            .size(30.dp)
+            .size(32.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.65f))
+            .background(Color.White.copy(alpha = if (enabled) 0.62f else 0.30f))
             .border(1.dp, Color.White.copy(alpha = 0.9f), CircleShape)
+            .let { if (enabled) it.clickable(onClick = onClick) else it },
+        contentAlignment = Alignment.Center
     ) {
         content()
     }

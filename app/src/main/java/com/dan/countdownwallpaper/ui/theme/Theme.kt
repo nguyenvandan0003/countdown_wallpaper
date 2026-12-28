@@ -5,26 +5,26 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val LightGlassColorScheme = lightColorScheme(
-    primary = Color(0xFF0082A3),
+private val LiquidGlassColorScheme = lightColorScheme(
+    primary = Color(0xFF4F46E5),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD6F5FF),
-    onPrimaryContainer = Color(0xFF003544),
-    secondary = Color(0xFFE53935),
+    primaryContainer = Color(0xFFE0E7FF),
+    onPrimaryContainer = Color(0xFF1E1B4B),
+    secondary = Color(0xFFF43F5E),
     onSecondary = Color(0xFFFFFFFF),
-    background = Color(0xFFF3F7FD),
+    background = Color(0xFFE2ECFF),
     onBackground = Color(0xFF0F172A),
-    surface = Color(0xCCFFFFFF),
+    surface = Color(0x80FFFFFF),
     onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0x99EBF2FA),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0x6694A3B8)
+    surfaceVariant = Color(0x66FFFFFF),
+    onSurfaceVariant = Color(0xFF334155),
+    outline = Color(0x80FFFFFF)
 )
 
 @Composable
 fun CountdownWallpaperTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = LightGlassColorScheme,
+        colorScheme = LiquidGlassColorScheme,
         content = content
     )
 }

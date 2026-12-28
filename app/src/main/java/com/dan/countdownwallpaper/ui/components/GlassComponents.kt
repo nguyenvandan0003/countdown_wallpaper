@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,8 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -36,7 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Full-screen luminous pastel mesh backdrop so frosted glass cards have rich, airy depth behind them.
+ * Rich, luminous blurred mesh backdrop so translucent frosted glass cards visibly refract color.
  */
 @Composable
 fun GlassMeshBackground(
@@ -49,94 +51,138 @@ fun GlassMeshBackground(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFF6F9FF),
-                        Color(0xFFEEF4FC),
-                        Color(0xFFF5F0FA)
-                    )
+                        Color(0xFFD6E6FF),
+                        Color(0xFFE9DDFD),
+                        Color(0xFFFFDFE8),
+                        Color(0xFFD4F5EC)
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(1200f, 2400f)
                 )
             )
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            // Top-left soft cyan aura
+        // Vivid blurred color orbs that shine softly THROUGH every frosted glass card
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(48.dp)
+        ) {
+            // Vivid Sky Cyan orb (top-left)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x557CE8FF), Color.Transparent),
-                    center = Offset(size.width * 0.12f, size.height * 0.08f),
-                    radius = size.width * 0.72f
+                    colors = listOf(Color(0xCC38BDF8), Color(0x0038BDF8)),
+                    center = Offset(size.width * 0.14f, size.height * 0.12f),
+                    radius = size.width * 0.62f
                 ),
-                center = Offset(size.width * 0.12f, size.height * 0.08f),
-                radius = size.width * 0.72f
+                center = Offset(size.width * 0.14f, size.height * 0.12f),
+                radius = size.width * 0.62f
             )
-            // Top-right warm coral-peach aura
+            // Warm Rose Coral orb (top-right)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x4DFFAE9F), Color.Transparent),
-                    center = Offset(size.width * 0.92f, size.height * 0.16f),
+                    colors = listOf(Color(0xCCF472B6), Color(0x00F472B6)),
+                    center = Offset(size.width * 0.90f, size.height * 0.22f),
+                    radius = size.width * 0.58f
+                ),
+                center = Offset(size.width * 0.90f, size.height * 0.22f),
+                radius = size.width * 0.58f
+            )
+            // Rich Periwinkle Indigo orb (center-left behind event cards)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xBB818CF8), Color(0x00818CF8)),
+                    center = Offset(size.width * 0.18f, size.height * 0.62f),
                     radius = size.width * 0.65f
                 ),
-                center = Offset(size.width * 0.92f, size.height * 0.16f),
+                center = Offset(size.width * 0.18f, size.height * 0.62f),
                 radius = size.width * 0.65f
             )
-            // Mid-left soft lavender aura
+            // Warm Peach-Gold orb (center-right)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x45C5B6FF), Color.Transparent),
-                    center = Offset(size.width * 0.08f, size.height * 0.58f),
-                    radius = size.width * 0.68f
+                    colors = listOf(Color(0xAAFBBF24), Color(0x00FBBF24)),
+                    center = Offset(size.width * 0.85f, size.height * 0.54f),
+                    radius = size.width * 0.50f
                 ),
-                center = Offset(size.width * 0.08f, size.height * 0.58f),
-                radius = size.width * 0.68f
+                center = Offset(size.width * 0.85f, size.height * 0.54f),
+                radius = size.width * 0.50f
             )
-            // Bottom-right mint-sky aura
+            // Fresh Emerald-Mint orb (bottom-right)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x4D8CF2D8), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.88f),
-                    radius = size.width * 0.72f
+                    colors = listOf(Color(0xBB34D399), Color(0x0034D399)),
+                    center = Offset(size.width * 0.78f, size.height * 0.90f),
+                    radius = size.width * 0.62f
                 ),
-                center = Offset(size.width * 0.88f, size.height * 0.88f),
-                radius = size.width * 0.72f
+                center = Offset(size.width * 0.78f, size.height * 0.90f),
+                radius = size.width * 0.62f
             )
         }
+
+        // Subtle milky veil so foreground dark ink stays effortless to read
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White.copy(alpha = 0.18f))
+        )
+
         content()
     }
 }
 
 /**
- * Frosted light glass card with translucent white gradient fill and luminous specular border.
+ * Authentic translucent frosted glass panel with glossy top-left specular refraction & crisp glass rim.
  */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 24.dp,
+    cornerRadius: Dp = 26.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
+    translucentAlphaTop: Float = 0.54f,
+    translucentAlphaBottom: Float = 0.28f,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val baseModifier = modifier
         .shadow(
-            elevation = 10.dp,
+            elevation = 16.dp,
             shape = shape,
-            ambientColor = Color(0x1A0F172A),
-            spotColor = Color(0x18007791)
+            ambientColor = Color(0x26312E81),
+            spotColor = Color(0x24312E81)
         )
         .clip(shape)
         .background(
             Brush.linearGradient(
                 colors = listOf(
-                    Color.White.copy(alpha = 0.78f),
-                    Color.White.copy(alpha = 0.54f)
+                    Color.White.copy(alpha = translucentAlphaTop),
+                    Color.White.copy(alpha = translucentAlphaBottom),
+                    Color.White.copy(alpha = translucentAlphaTop * 0.78f)
                 )
             )
         )
+        .drawBehind {
+            // Subtle glossy top specular reflection band inside the glass
+            val radiusPx = cornerRadius.toPx()
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.42f),
+                        Color.Transparent
+                    ),
+                    startY = 0f,
+                    endY = size.height * 0.35f
+                ),
+                cornerRadius = CornerRadius(radiusPx, radiusPx)
+            )
+        }
         .border(
-            width = 1.2.dp,
+            width = 1.4.dp,
             brush = Brush.linearGradient(
                 colors = listOf(
                     Color.White.copy(alpha = 0.95f),
-                    Color.White.copy(alpha = 0.42f),
-                    Color(0x330082A3)
+                    Color.White.copy(alpha = 0.25f),
+                    Color.White.copy(alpha = 0.72f)
                 )
             ),
             shape = shape
@@ -150,7 +196,7 @@ fun GlassCard(
 }
 
 /**
- * Tactile luminous gradient pill CTA button with subtle top highlight rim.
+ * Liquid Crystal gradient CTA button with glossy glass reflection.
  */
 @Composable
 fun GlassPrimaryButton(
@@ -159,30 +205,43 @@ fun GlassPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
             .shadow(
-                elevation = 8.dp,
+                elevation = 12.dp,
                 shape = shape,
-                ambientColor = Color(0x330082A3),
-                spotColor = Color(0x440082A3)
+                ambientColor = Color(0x4D4F46E5),
+                spotColor = Color(0x554F46E5)
             )
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF0099B8),
-                        Color(0xFF006E96)
+                        Color(0xFF4F46E5),
+                        Color(0xFF7C3AED)
                     )
                 )
             )
+            .drawBehind {
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.36f),
+                            Color.Transparent
+                        ),
+                        startY = 0f,
+                        endY = size.height * 0.52f
+                    ),
+                    cornerRadius = CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                )
+            }
             .border(
-                width = 1.dp,
+                width = 1.2.dp,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.55f),
-                        Color.White.copy(alpha = 0.08f)
+                        Color.White.copy(alpha = 0.75f),
+                        Color.White.copy(alpha = 0.15f)
                     )
                 ),
                 shape = shape
@@ -211,7 +270,7 @@ fun GlassPrimaryButton(
 }
 
 /**
- * Frosted glass selectable chip.
+ * Translucent frosted glass chip.
  */
 @Composable
 fun GlassChip(
@@ -228,22 +287,22 @@ fun GlassChip(
                 if (selected) {
                     Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFF0099B8),
-                            Color(0xFF007796)
+                            Color(0xFF4F46E5),
+                            Color(0xFF7C3AED)
                         )
                     )
                 } else {
                     Brush.linearGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = 0.72f),
-                            Color.White.copy(alpha = 0.45f)
+                            Color.White.copy(alpha = 0.55f),
+                            Color.White.copy(alpha = 0.28f)
                         )
                     )
                 }
             )
             .border(
-                width = 1.dp,
-                color = if (selected) Color.White.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.85f),
+                width = 1.1.dp,
+                color = if (selected) Color.White.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.85f),
                 shape = shape
             )
             .clickable(onClick = onClick)
@@ -253,14 +312,14 @@ fun GlassChip(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF334155)
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            color = if (selected) Color.White else Color(0xFF1E293B)
         )
     }
 }
 
 /**
- * Floating frosted glass segmented tab bar.
+ * Floating translucent frosted glass pill tab bar.
  */
 @Composable
 fun GlassPillTabs(
@@ -269,29 +328,41 @@ fun GlassPillTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val outerShape = RoundedCornerShape(20.dp)
+    val outerShape = RoundedCornerShape(22.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 6.dp,
+                elevation = 10.dp,
                 shape = outerShape,
-                ambientColor = Color(0x140F172A),
-                spotColor = Color(0x140F172A)
+                ambientColor = Color(0x20312E81),
+                spotColor = Color(0x20312E81)
             )
             .clip(outerShape)
-            .background(Color.White.copy(alpha = 0.56f))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.45f),
+                        Color.White.copy(alpha = 0.24f)
+                    )
+                )
+            )
             .border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = 0.88f),
+                width = 1.3.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.92f),
+                        Color.White.copy(alpha = 0.35f)
+                    )
+                ),
                 shape = outerShape
             )
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         tabs.forEachIndexed { index, (title, icon) ->
             val isSelected = selectedIndex == index
-            val pillShape = RoundedCornerShape(16.dp)
+            val pillShape = RoundedCornerShape(17.dp)
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -299,14 +370,21 @@ fun GlassPillTabs(
                         if (isSelected) {
                             Modifier
                                 .shadow(
-                                    elevation = 4.dp,
+                                    elevation = 6.dp,
                                     shape = pillShape,
-                                    ambientColor = Color(0x1A007791),
-                                    spotColor = Color(0x22007791)
+                                    ambientColor = Color(0x264F46E5),
+                                    spotColor = Color(0x2E4F46E5)
                                 )
                                 .clip(pillShape)
-                                .background(Color.White.copy(alpha = 0.94f))
-                                .border(1.dp, Color.White, pillShape)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.White.copy(alpha = 0.92f),
+                                            Color.White.copy(alpha = 0.72f)
+                                        )
+                                    )
+                                )
+                                .border(1.2.dp, Color.White, pillShape)
                         } else {
                             Modifier.clip(pillShape)
                         }
@@ -319,15 +397,15 @@ fun GlassPillTabs(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color(0xFF0082A3) else Color(0xFF64748B),
+                    tint = if (isSelected) Color(0xFF4F46E5) else Color(0xFF475569),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) Color(0xFF0F172A) else Color(0xFF64748B)
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    color = if (isSelected) Color(0xFF0F172A) else Color(0xFF475569)
                 )
             }
         }
@@ -346,15 +424,16 @@ fun GlassSectionTitle(
     ) {
         Box(
             modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .background(Color(0x1A0082A3)),
+                .size(30.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.65f))
+                .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFF0082A3),
+                tint = Color(0xFF4F46E5),
                 modifier = Modifier.size(16.dp)
             )
         }
