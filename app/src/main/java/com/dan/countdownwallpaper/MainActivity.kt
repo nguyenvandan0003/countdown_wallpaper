@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dan.countdownwallpaper.ui.MainScreen
 import com.dan.countdownwallpaper.ui.MainViewModel
@@ -18,8 +19,11 @@ import com.dan.countdownwallpaper.wallpaper.CountdownWallpaperService
 
 class MainActivity : ComponentActivity() {
 
+    private val pendingEventIdState = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingEventIdState.value = intent?.getStringExtra(EXTRA_EVENT_ID)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -29,9 +33,19 @@ class MainActivity : ComponentActivity() {
                 val vm: MainViewModel = viewModel()
                 MainScreen(
                     viewModel = vm,
+                    pendingEditEventId = pendingEventIdState.value,
+                    onConsumePendingEditEvent = { pendingEventIdState.value = null },
                     onApplyLiveWallpaper = ::launchLiveWallpaperPicker
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(EXTRA_EVENT_ID)?.let { eventId ->
+            pendingEventIdState.value = eventId
         }
     }
 
@@ -55,5 +69,9 @@ class MainActivity : ComponentActivity() {
                 ).show()
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_EVENT_ID = "extra_edit_event_id"
     }
 }

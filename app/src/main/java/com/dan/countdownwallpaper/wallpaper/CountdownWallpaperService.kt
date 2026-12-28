@@ -8,8 +8,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.wallpaper.WallpaperService
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import com.dan.countdownwallpaper.CountdownApp
+import com.dan.countdownwallpaper.MainActivity
 import com.dan.countdownwallpaper.model.DrainMode
 import com.dan.countdownwallpaper.model.WallpaperState
 import com.dan.countdownwallpaper.renderer.CountdownCanvasRenderer
@@ -38,6 +41,25 @@ class CountdownWallpaperService : WallpaperService() {
         private var surfaceHeight = 0
         private var receiverRegistered = false
 
+        private val gestureDetector = GestureDetector(
+            this@CountdownWallpaperService,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    val eventId = renderer.findEventAt(e.x, e.y) ?: return false
+                    openAppForEvent(eventId)
+                    return true
+                }
+            }
+        )
+
+        private fun openAppForEvent(eventId: String) {
+            val launchIntent = Intent(this@CountdownWallpaperService, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra(MainActivity.EXTRA_EVENT_ID, eventId)
+            }
+            runCatching { startActivity(launchIntent) }
+        }
+
         private val continuousTickRunnable = object : Runnable {
             override fun run() {
                 if (isSurfaceVisible && currentState.config.drainMode == DrainMode.CONTINUOUS) {
@@ -55,6 +77,7 @@ class CountdownWallpaperService : WallpaperService() {
 
         override fun onCreate(surfaceHolder: SurfaceHolder?) {
             super.onCreate(surfaceHolder)
+            setTouchEventsEnabled(true)
             val app = applicationContext as CountdownApp
             currentState = app.repository.stateFlow.value
 
@@ -88,6 +111,13 @@ class CountdownWallpaperService : WallpaperService() {
                 drawFrame()
             }
             rescheduleContinuousTick()
+        }
+
+        override fun onTouchEvent(event: MotionEvent?) {
+            if (event != null) {
+                gestureDetector.onTouchEvent(event)
+            }
+            super.onTouchEvent(event)
         }
 
         override fun onDestroy() {

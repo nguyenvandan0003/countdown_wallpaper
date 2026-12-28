@@ -31,6 +31,17 @@ import kotlin.math.min
 
 class CountdownCanvasRenderer {
 
+    data class EventHitBox(
+        val eventId: String,
+        val rect: RectF
+    )
+
+    private val eventHitBoxes = mutableListOf<EventHitBox>()
+
+    fun findEventAt(x: Float, y: Float): String? {
+        return eventHitBoxes.firstOrNull { it.rect.contains(x, y) }?.eventId
+    }
+
     private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     private val lightTypeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -103,6 +114,7 @@ class CountdownCanvasRenderer {
         scaleFactor: Float = 1f
     ) {
         if (width <= 0f || height <= 0f) return
+        eventHitBoxes.clear()
         val effectiveDensity = density * scaleFactor
         val config = state.config
 
@@ -620,6 +632,18 @@ class CountdownCanvasRenderer {
                 val pct = (primary.remainingFraction * 100).toInt()
                 val meta = "${primary.effectiveTargetDate.format(dateFormatter)}  ·  $pct%"
                 canvas.drawText(meta, centerX, centerY + 60f * density, subTextPaint)
+
+                eventHitBoxes.add(
+                    EventHitBox(
+                        eventId = primary.event.id,
+                        rect = RectF(
+                            centerX - 130f * density,
+                            centerY - 90f * density,
+                            centerX + 130f * density,
+                            centerY + 72f * density
+                        )
+                    )
+                )
             }
             CenterTextMode.ACTIVE_LIST -> {
                 val visibleList = statuses.take(5)
@@ -644,6 +668,12 @@ class CountdownCanvasRenderer {
                 val startY = centerY - totalHeight / 2f
 
                 // 1) Hero Bento Frosted Glass Tile
+                eventHitBoxes.add(
+                    EventHitBox(
+                        eventId = hero.event.id,
+                        rect = RectF(left, startY, left + blockWidth, startY + heroHeight)
+                    )
+                )
                 drawHeroBentoTile(
                     canvas = canvas,
                     left = left,
@@ -668,6 +698,12 @@ class CountdownCanvasRenderer {
                         val tileX = if (isLastOdd) left else left + col * (halfWidth + tileGap)
                         val tileY = gridTop + row * (miniTileHeight + tileGap)
 
+                        eventHitBoxes.add(
+                            EventHitBox(
+                                eventId = status.event.id,
+                                rect = RectF(tileX, tileY, tileX + tileW, tileY + miniTileHeight)
+                            )
+                        )
                         drawMiniBentoTile(
                             canvas = canvas,
                             left = tileX,

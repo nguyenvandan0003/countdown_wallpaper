@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,12 +53,26 @@ import com.dan.countdownwallpaper.ui.components.WallpaperPreviewCard
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
+    pendingEditEventId: String? = null,
+    onConsumePendingEditEvent: () -> Unit = {},
     onApplyLiveWallpaper: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var editingEvent by remember { mutableStateOf<CountdownEvent?>(null) }
     var showEditorDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingEditEventId, state.events) {
+        if (!pendingEditEventId.isNullOrBlank()) {
+            val matched = state.events.firstOrNull { it.id == pendingEditEventId }
+            if (matched != null) {
+                selectedTab = 0
+                editingEvent = matched
+                showEditorDialog = true
+            }
+            onConsumePendingEditEvent()
+        }
+    }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
