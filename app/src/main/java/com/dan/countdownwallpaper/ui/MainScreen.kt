@@ -4,28 +4,26 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -36,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.model.CountdownEvent
@@ -43,6 +43,10 @@ import com.dan.countdownwallpaper.ui.components.AppearanceTab
 import com.dan.countdownwallpaper.ui.components.BordersTab
 import com.dan.countdownwallpaper.ui.components.EventEditorDialog
 import com.dan.countdownwallpaper.ui.components.EventsTab
+import com.dan.countdownwallpaper.ui.components.GlassCard
+import com.dan.countdownwallpaper.ui.components.GlassMeshBackground
+import com.dan.countdownwallpaper.ui.components.GlassPillTabs
+import com.dan.countdownwallpaper.ui.components.GlassPrimaryButton
 import com.dan.countdownwallpaper.ui.components.WallpaperPreviewCard
 
 @Composable
@@ -74,83 +78,88 @@ fun MainScreen(
         )
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
+    GlassMeshBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            // Top Preview Header
-            Row(
+            // Frosted Glass Hero Card
+            GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                cornerRadius = 26.dp,
+                contentPadding = PaddingValues(16.dp)
             ) {
-                WallpaperPreviewCard(
-                    state = state,
-                    modifier = Modifier.height(196.dp)
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        text = "Countdown Edge",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                    WallpaperPreviewCard(
+                        state = state,
+                        modifier = Modifier.height(190.dp)
                     )
-                    Text(
-                        text = "Hình nền động đếm ngược với nhiều lớp viền cạnh màn hình thu ngắn theo từng ngày.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Button(
-                        onClick = onApplyLiveWallpaper,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Wallpaper,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                        val activeCount = state.events.count { it.isEnabled }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color(0x1A0082A3))
+                                .border(1.dp, Color(0x330082A3), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "$activeCount viền đang bật",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF007796)
+                            )
+                        }
+
+                        Text(
+                            text = "Countdown Edge",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF0F172A)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Đặt hình nền động", fontWeight = FontWeight.Bold)
+
+                        Text(
+                            text = "Hình nền động đếm ngược với nhiều lớp viền cạnh thu ngắn theo từng ngày.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF475569)
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        GlassPrimaryButton(
+                            text = "Đặt hình nền động",
+                            icon = Icons.Rounded.Wallpaper,
+                            onClick = onApplyLiveWallpaper,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
 
-            // Tabs
-            val tabs = listOf("Sự kiện", "Viền cạnh", "Nền & Chữ")
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = {
-                            Text(
-                                text = title,
-                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                    )
-                }
-            }
+            // Floating Frosted Pill Tabs
+            val tabs = listOf(
+                "Sự kiện" to Icons.Rounded.CalendarMonth,
+                "Viền cạnh" to Icons.Rounded.AutoAwesome,
+                "Nền & Chữ" to Icons.Rounded.Palette
+            )
+            GlassPillTabs(
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
 
             // Tab content
             Box(modifier = Modifier.weight(1f)) {

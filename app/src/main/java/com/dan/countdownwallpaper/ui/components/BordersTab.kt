@@ -1,24 +1,36 @@
 package com.dan.countdownwallpaper.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.model.BorderLayoutMode
@@ -36,79 +48,126 @@ fun BordersTab(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Kiểu bố cục nhiều viền", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BorderLayoutMode.entries.forEach { mode ->
-                FilterChip(
-                    selected = config.layoutMode == mode,
-                    onClick = { onUpdateConfig { it.copy(layoutMode = mode) } },
-                    label = { Text(mode.labelVi) }
-                )
+        // Card 1: Layout & Drain Mode
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 22.dp,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            GlassSectionTitle(title = "Bố cục & Nhịp thu ngắn", icon = Icons.Rounded.DashboardCustomize)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Kiểu hiển thị nhiều viền",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFF475569)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BorderLayoutMode.entries.forEach { mode ->
+                    GlassChip(
+                        label = mode.labelVi,
+                        selected = config.layoutMode == mode,
+                        onClick = { onUpdateConfig { it.copy(layoutMode = mode) } }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "Cách viền thu ngắn",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFF475569)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DrainMode.entries.forEach { mode ->
+                    GlassChip(
+                        label = mode.labelVi,
+                        selected = config.drainMode == mode,
+                        onClick = { onUpdateConfig { it.copy(drainMode = mode) } }
+                    )
+                }
             }
         }
 
-        Text("Cách viền thu ngắn", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DrainMode.entries.forEach { mode ->
-                FilterChip(
-                    selected = config.drainMode == mode,
-                    onClick = { onUpdateConfig { it.copy(drainMode = mode) } },
-                    label = { Text(mode.labelVi) }
-                )
-            }
+        // Card 2: Geometry Sliders
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 22.dp,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            GlassSectionTitle(title = "Kích thước & Bo góc", icon = Icons.Rounded.Tune)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SliderSettingRow(
+                title = "Độ dày viền",
+                valueLabel = "${config.borderWidthDp.roundToInt()} dp",
+                value = config.borderWidthDp,
+                range = 2f..16f,
+                onValueChange = { v -> onUpdateConfig { it.copy(borderWidthDp = v) } }
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+            SliderSettingRow(
+                title = "Khoảng cách giữa các viền",
+                valueLabel = "${config.borderGapDp.roundToInt()} dp",
+                value = config.borderGapDp,
+                range = 0f..14f,
+                onValueChange = { v -> onUpdateConfig { it.copy(borderGapDp = v) } }
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+            SliderSettingRow(
+                title = "Độ bo góc màn hình",
+                valueLabel = "${config.cornerRadiusDp.roundToInt()} dp",
+                value = config.cornerRadiusDp,
+                range = 0f..64f,
+                onValueChange = { v -> onUpdateConfig { it.copy(cornerRadiusDp = v) } }
+            )
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+        // Card 3: Visual Effects
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 22.dp,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            GlassSectionTitle(title = "Hiệu ứng viền", icon = Icons.Rounded.AutoAwesome)
+            Spacer(modifier = Modifier.height(12.dp))
 
-        SliderSettingRow(
-            title = "Độ dày viền",
-            valueLabel = "${config.borderWidthDp.roundToInt()} dp",
-            value = config.borderWidthDp,
-            range = 2f..16f,
-            onValueChange = { v -> onUpdateConfig { it.copy(borderWidthDp = v) } }
-        )
+            SwitchSettingRow(
+                title = "Hiện rãnh mờ phần ngày đã qua",
+                subtitle = "Đường ray mảnh giúp nhìn rõ tỷ lệ ngày còn lại",
+                checked = config.showUnfilledTrack,
+                onCheckedChange = { v -> onUpdateConfig { it.copy(showUnfilledTrack = v) } }
+            )
 
-        SliderSettingRow(
-            title = "Khoảng cách giữa các viền",
-            valueLabel = "${config.borderGapDp.roundToInt()} dp",
-            value = config.borderGapDp,
-            range = 0f..14f,
-            onValueChange = { v -> onUpdateConfig { it.copy(borderGapDp = v) } }
-        )
+            Spacer(modifier = Modifier.height(10.dp))
+            SwitchSettingRow(
+                title = "Hiệu ứng phát sáng & đầu sao chổi",
+                subtitle = "Quầng sáng halo tinh tế dọc viền và điểm sáng đầu viền",
+                checked = config.glowEnabled,
+                onCheckedChange = { v -> onUpdateConfig { it.copy(glowEnabled = v) } }
+            )
 
-        SliderSettingRow(
-            title = "Độ bo góc màn hình",
-            valueLabel = "${config.cornerRadiusDp.roundToInt()} dp",
-            value = config.cornerRadiusDp,
-            range = 0f..64f,
-            onValueChange = { v -> onUpdateConfig { it.copy(cornerRadiusDp = v) } }
-        )
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-
-        SwitchSettingRow(
-            title = "Hiện rãnh mờ phần ngày đã qua",
-            subtitle = "Giúp nhìn rõ tỷ lệ ngày còn lại so với tổng chu kỳ",
-            checked = config.showUnfilledTrack,
-            onCheckedChange = { v -> onUpdateConfig { it.copy(showUnfilledTrack = v) } }
-        )
-
-        SwitchSettingRow(
-            title = "Hiệu ứng phát sáng viền (Neon Glow)",
-            subtitle = "Làm nổi bật các lớp viền trên nền tối",
-            checked = config.glowEnabled,
-            onCheckedChange = { v -> onUpdateConfig { it.copy(glowEnabled = v) } }
-        )
-
-        SwitchSettingRow(
-            title = "Hiện nhãn nhỏ ở đầu viền",
-            subtitle = "Hiển thị tên rút gọn + số ngày còn lại ngay tại viền",
-            checked = config.showEdgeLabels,
-            onCheckedChange = { v -> onUpdateConfig { it.copy(showEdgeLabels = v) } }
-        )
+            Spacer(modifier = Modifier.height(10.dp))
+            SwitchSettingRow(
+                title = "Hiện nhãn nhỏ ở đầu viền",
+                subtitle = "Hiển thị tên rút gọn + số ngày ngay tại đầu viền",
+                checked = config.showEdgeLabels,
+                onCheckedChange = { v -> onUpdateConfig { it.copy(showEdgeLabels = v) } }
+            )
+        }
     }
 }
 
@@ -123,20 +182,38 @@ internal fun SliderSettingRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
             Text(
-                valueLabel,
+                title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF0F172A)
             )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0x160082A3))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    valueLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFF007796),
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
         Slider(
             value = value,
             onValueChange = onValueChange,
-            valueRange = range
+            valueRange = range,
+            colors = SliderDefaults.colors(
+                thumbColor = Color(0xFF0082A3),
+                activeTrackColor = Color(0xFF0082A3),
+                inactiveTrackColor = Color(0x330082A3)
+            )
         )
     }
 }
@@ -154,13 +231,28 @@ internal fun SwitchSettingRow(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF0F172A)
+            )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color(0xFF64748B)
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Color(0xFF0082A3),
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Color(0xFFCBD5E1),
+                uncheckedBorderColor = Color.Transparent
+            )
+        )
     }
 }

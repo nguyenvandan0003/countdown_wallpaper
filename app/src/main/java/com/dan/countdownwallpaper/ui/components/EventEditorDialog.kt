@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,22 +18,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -45,9 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.model.CountdownPresets
 import com.dan.countdownwallpaper.model.EdgePosition
@@ -136,33 +137,38 @@ fun EventEditorDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = if (initialEvent == null) "Thêm ngày đếm ngược" else "Chỉnh sửa sự kiện",
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
+    Dialog(onDismissRequest = onDismiss) {
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 28.dp,
+            contentPadding = PaddingValues(20.dp)
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Quick Presets
+                Text(
+                    text = if (initialEvent == null) "Thêm ngày đếm ngược" else "Chỉnh sửa sự kiện",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A)
+                )
+
                 if (initialEvent == null) {
                     Text(
                         text = "Gợi ý nhanh",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color(0xFF475569)
                     )
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        AssistChip(
+                        GlassChip(
+                            label = "Tết Nguyên Đán",
+                            selected = false,
                             onClick = {
                                 val tet = CountdownPresets.nextLunarNewYear(today)
                                 title = "Tết Nguyên Đán"
@@ -170,10 +176,11 @@ fun EventEditorDialog(
                                 startEpochDay = tet.minusDays(50).let { if (it.isAfter(today)) today else it }.toEpochDay()
                                 selectedColor = 0xFFFF5252
                                 repeatYearly = false
-                            },
-                            label = { Text("Tết Nguyên Đán") }
+                            }
                         )
-                        AssistChip(
+                        GlassChip(
+                            label = "Năm mới",
+                            selected = false,
                             onClick = {
                                 val ny = CountdownPresets.nextSolarNewYear(today)
                                 title = "Năm mới ${ny.year}"
@@ -181,18 +188,18 @@ fun EventEditorDialog(
                                 startEpochDay = ny.minusDays(30).let { if (it.isAfter(today)) today else it }.toEpochDay()
                                 selectedColor = 0xFF00E5FF
                                 repeatYearly = true
-                            },
-                            label = { Text("Năm mới") }
+                            }
                         )
-                        AssistChip(
+                        GlassChip(
+                            label = "50 ngày",
+                            selected = false,
                             onClick = {
                                 title = "Mục tiêu 50 ngày"
                                 startEpochDay = today.toEpochDay()
                                 targetEpochDay = today.plusDays(50).toEpochDay()
                                 selectedColor = 0xFF69F0AE
                                 repeatYearly = false
-                            },
-                            label = { Text("50 ngày") }
+                            }
                         )
                     }
                 }
@@ -203,16 +210,17 @@ fun EventEditorDialog(
                     label = { Text("Tên sự kiện") },
                     placeholder = { Text("VD: Tết, Sinh nhật, Kỳ thi...") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Target & Start dates
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = { pickingStartDate = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -222,12 +230,13 @@ fun EventEditorDialog(
                     }
                     OutlinedButton(
                         onClick = { pickingTargetDate = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    Icons.Default.CalendarMonth,
+                                    Icons.Rounded.CalendarMonth,
                                     contentDescription = null,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -241,14 +250,14 @@ fun EventEditorDialog(
                 Text(
                     text = "Chu kỳ viền: $totalDays ngày (mỗi ngày bớt 1/$totalDays chiều dài viền)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color(0xFF007796),
+                    fontWeight = FontWeight.Medium
                 )
 
-                // Color picker
                 Text(
                     text = "Màu viền cạnh",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = Color(0xFF475569)
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -258,12 +267,13 @@ fun EventEditorDialog(
                         val isSelected = selectedColor == argb
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(34.dp)
+                                .shadow(if (isSelected) 6.dp else 2.dp, CircleShape)
                                 .clip(CircleShape)
                                 .background(Color(argb))
                                 .border(
-                                    width = if (isSelected) 2.5.dp else 1.dp,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    width = if (isSelected) 2.5.dp else 1.2.dp,
+                                    color = if (isSelected) Color(0xFF0082A3) else Color.White,
                                     shape = CircleShape
                                 )
                                 .clickable { selectedColor = argb },
@@ -271,9 +281,9 @@ fun EventEditorDialog(
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    tint = if (argb == 0xFFFFFFFFL) Color.Black else Color.Black,
+                                    tint = Color(0xFF0F172A),
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -281,75 +291,84 @@ fun EventEditorDialog(
                     }
                 }
 
-                // Edge assignment (for Per-Edge layout mode)
                 Text(
-                    text = "Cạnh hiển thị (khi dùng chế độ Gán từng cạnh)",
+                    text = "Cạnh hiển thị (chế độ Gán từng cạnh)",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = Color(0xFF475569)
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     EdgePosition.entries.forEach { pos ->
-                        FilterChip(
+                        GlassChip(
+                            label = pos.labelVi,
                             selected = edgePosition == pos,
-                            onClick = { edgePosition = pos },
-                            label = { Text(pos.labelVi) }
+                            onClick = { edgePosition = pos }
                         )
                     }
                 }
 
-                // Repeat yearly toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Lặp lại hàng năm", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Lặp lại hàng năm",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF0F172A)
+                        )
                         Text(
                             "Tự chuyển sang năm sau khi qua ngày đích",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color(0xFF64748B)
                         )
                     }
                     Switch(
                         checked = repeatYearly,
-                        onCheckedChange = { repeatYearly = it }
+                        onCheckedChange = { repeatYearly = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = Color(0xFF0082A3)
+                        )
                     )
                 }
 
-                Spacer(modifier = Modifier.height(2.dp))
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val safeTitle = title.trim().ifEmpty { "Sự kiện đếm ngược" }
-                    val safeStart = minOf(startEpochDay, targetEpochDay)
-                    val result = (initialEvent ?: CountdownEvent(
-                        title = safeTitle,
-                        startDateEpochDay = safeStart,
-                        targetDateEpochDay = targetEpochDay
-                    )).copy(
-                        title = safeTitle,
-                        startDateEpochDay = safeStart,
-                        targetDateEpochDay = targetEpochDay,
-                        colorArgb = selectedColor,
-                        repeatYearly = repeatYearly,
-                        edgePosition = edgePosition
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Hủy", color = Color(0xFF475569))
+                    }
+                    GlassPrimaryButton(
+                        text = "Lưu",
+                        onClick = {
+                            val safeTitle = title.trim().ifEmpty { "Sự kiện đếm ngược" }
+                            val safeStart = minOf(startEpochDay, targetEpochDay)
+                            val result = (initialEvent ?: CountdownEvent(
+                                title = safeTitle,
+                                startDateEpochDay = safeStart,
+                                targetDateEpochDay = targetEpochDay
+                            )).copy(
+                                title = safeTitle,
+                                startDateEpochDay = safeStart,
+                                targetDateEpochDay = targetEpochDay,
+                                colorArgb = selectedColor,
+                                repeatYearly = repeatYearly,
+                                edgePosition = edgePosition
+                            )
+                            onSave(result)
+                        }
                     )
-                    onSave(result)
                 }
-            ) {
-                Text("Lưu")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Hủy")
             }
         }
-    )
+    }
 }

@@ -1,7 +1,7 @@
 package com.dan.countdownwallpaper.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,31 +19,30 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.domain.CountdownCalculator
 import com.dan.countdownwallpaper.model.BorderLayoutMode
 import com.dan.countdownwallpaper.model.CountdownEvent
+import com.dan.countdownwallpaper.model.CountdownPresets
 import com.dan.countdownwallpaper.model.WallpaperState
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -63,8 +62,8 @@ fun EventsTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Row(
@@ -74,50 +73,51 @@ fun EventsTab(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Các mốc đếm ngược (${sortedEvents.count { it.isEnabled }} đang bật)",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        text = "Các mốc đếm ngược",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF0F172A)
                     )
                     Text(
                         text = if (state.config.layoutMode == BorderLayoutMode.CONCENTRIC) {
                             "Thứ tự từ trên xuống = lớp viền từ ngoài vào trong"
                         } else {
-                            "Chạm vào sự kiện để chỉnh ngày, màu và cạnh hiển thị"
+                            "Chạm thẻ để sửa ngày, màu và cạnh hiển thị"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color(0xFF475569)
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = onAddClick) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Thêm")
-                }
+                Spacer(modifier = Modifier.width(10.dp))
+                GlassPrimaryButton(
+                    text = "Thêm",
+                    icon = Icons.Rounded.Add,
+                    onClick = onAddClick
+                )
             }
         }
 
         if (sortedEvents.isEmpty()) {
             item {
-                Card(
+                GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    contentPadding = PaddingValues(24.dp)
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = "Chưa có ngày đếm ngược nào",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF0F172A)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Nhấn \"Thêm\" để tạo mốc đếm ngược hiển thị viền cạnh màn hình.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color(0xFF475569)
                         )
                     }
                 }
@@ -126,131 +126,178 @@ fun EventsTab(
             itemsIndexed(sortedEvents, key = { _, e -> e.id }) { index, event ->
                 val status = CountdownCalculator.compute(event, now, state.config.drainMode)
                 val accentColor = Color(event.colorArgb)
+                val companionColor = Color(CountdownPresets.companionGradientColor(event.colorArgb))
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onEditEvent(event) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 22.dp,
+                    contentPadding = PaddingValues(15.dp),
+                    onClick = { onEditEvent(event) }
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(CircleShape)
-                                    .background(accentColor)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = event.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (event.repeatYearly) {
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Icon(
-                                            imageVector = Icons.Default.Repeat,
-                                            contentDescription = "Lặp hàng năm",
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                                val edgeSuffix = if (state.config.layoutMode == BorderLayoutMode.PER_EDGE) {
-                                    " · ${event.edgePosition.labelVi}"
-                                } else {
-                                    " · Lớp #${index + 1}"
-                                }
-                                Text(
-                                    text = "${status.effectiveTargetDate.format(dateFormatter)}$edgeSuffix",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Luminous vertical accent bar
+                        Box(
+                            modifier = Modifier
+                                .width(5.dp)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(
+                                    Brush.verticalGradient(listOf(companionColor, accentColor))
                                 )
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = event.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0F172A)
+                                )
+                                if (event.repeatYearly) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Rounded.Repeat,
+                                        contentDescription = "Lặp hàng năm",
+                                        tint = Color(0xFF0082A3),
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                            }
+                            val edgeSuffix = if (state.config.layoutMode == BorderLayoutMode.PER_EDGE) {
+                                event.edgePosition.labelVi
+                            } else {
+                                "Lớp #${index + 1}"
                             }
                             Text(
-                                text = if (status.isCompleted) "Hôm nay" else "${status.remainingDays} ngày",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = accentColor
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Switch(
-                                checked = event.isEnabled,
-                                onCheckedChange = { onToggleEvent(event.id, it) }
+                                text = "${status.effectiveTargetDate.format(dateFormatter)} · $edgeSuffix",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF475569)
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        LinearProgressIndicator(
-                            progress = { status.remainingFraction },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = accentColor,
-                            trackColor = accentColor.copy(alpha = 0.18f)
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val pct = (status.remainingFraction * 100).toInt()
+                        Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = "Còn ${status.remainingDays}/${status.totalDays} ngày ($pct% viền)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = if (status.isCompleted) "Hôm nay" else "${status.remainingDays} ngày",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accentColor
                             )
-                            Row {
-                                IconButton(
-                                    onClick = { onMoveEvent(event.id, -1) },
-                                    enabled = index > 0,
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.ArrowUpward,
-                                        contentDescription = "Đẩy lên",
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { onMoveEvent(event.id, 1) },
-                                    enabled = index < sortedEvents.lastIndex,
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.ArrowDownward,
-                                        contentDescription = "Đẩy xuống",
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { onDeleteEvent(event.id) },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.DeleteOutline,
-                                        contentDescription = "Xóa",
-                                        tint = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                            Text(
+                                text = "${(status.remainingFraction * 100).toInt()}% viền",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF64748B)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Switch(
+                            checked = event.isEnabled,
+                            onCheckedChange = { onToggleEvent(event.id, it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = Color(0xFF0082A3),
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = Color(0xFFCBD5E1),
+                                uncheckedBorderColor = Color.Transparent
+                            )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Custom gradient glass progress track
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(accentColor.copy(alpha = 0.14f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(status.remainingFraction.coerceIn(0f, 1f))
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(
+                                    Brush.horizontalGradient(listOf(companionColor, accentColor))
+                                )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Còn ${status.remainingDays}/${status.totalDays} ngày",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF64748B)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            GlassMiniIconButton(
+                                onClick = { onMoveEvent(event.id, -1) },
+                                enabled = index > 0
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ArrowUpward,
+                                    contentDescription = "Đẩy lên",
+                                    tint = if (index > 0) Color(0xFF334155) else Color(0xFFCBD5E1),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            GlassMiniIconButton(
+                                onClick = { onMoveEvent(event.id, 1) },
+                                enabled = index < sortedEvents.lastIndex
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ArrowDownward,
+                                    contentDescription = "Đẩy xuống",
+                                    tint = if (index < sortedEvents.lastIndex) Color(0xFF334155) else Color(0xFFCBD5E1),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            GlassMiniIconButton(
+                                onClick = { onDeleteEvent(event.id) },
+                                enabled = true
+                            ) {
+                                Icon(
+                                    Icons.Rounded.DeleteOutline,
+                                    contentDescription = "Xóa",
+                                    tint = Color(0xFFE53935),
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GlassMiniIconButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    content: @Composable () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.65f))
+            .border(1.dp, Color.White.copy(alpha = 0.9f), CircleShape)
+    ) {
+        content()
     }
 }
