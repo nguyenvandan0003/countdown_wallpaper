@@ -111,19 +111,19 @@ fun BordersTab(
 
             SliderSettingRow(
                 title = "Độ dày viền",
-                valueLabel = "${config.borderWidthDp.roundToInt()} dp",
-                value = config.borderWidthDp,
-                range = 2f..16f,
-                onValueChange = { v -> onUpdateConfig { it.copy(borderWidthDp = v) } }
+                valueLabel = String.format("%.1f dp", config.borderWidthDp),
+                value = config.borderWidthDp.coerceIn(1.5f, 12f),
+                range = 1.5f..12f,
+                onValueChange = { v -> onUpdateConfig { it.copy(borderWidthDp = (v * 2f).roundToInt() / 2f) } }
             )
 
             Spacer(modifier = Modifier.height(6.dp))
             SliderSettingRow(
                 title = "Khoảng cách giữa các viền",
-                valueLabel = "${config.borderGapDp.roundToInt()} dp",
-                value = config.borderGapDp,
-                range = 0f..14f,
-                onValueChange = { v -> onUpdateConfig { it.copy(borderGapDp = v) } }
+                valueLabel = String.format("%.1f dp", config.borderGapDp),
+                value = config.borderGapDp.coerceIn(0.5f, 8f),
+                range = 0.5f..8f,
+                onValueChange = { v -> onUpdateConfig { it.copy(borderGapDp = (v * 2f).roundToInt() / 2f) } }
             )
 
             Spacer(modifier = Modifier.height(6.dp))

@@ -40,13 +40,21 @@ object BorderGeometryCalculator {
         baseCornerRadiusPx: Float,
         outerMarginPx: Float = 0f
     ): ConcentricLayerGeometry {
-        val inset = outerMarginPx + (strokeWidthPx / 2f) + layerIndex * (strokeWidthPx + gapPx)
+        val firstInset = outerMarginPx + (strokeWidthPx / 2f)
+        val stepOffset = layerIndex * (strokeWidthPx + gapPx)
+        val inset = firstInset + stepOffset
         val left = inset
         val top = inset
         val right = width - inset
         val bottom = height - inset
         val maxAllowedRadius = max(0f, min(right - left, bottom - top) / 2f)
-        val radius = max(0f, baseCornerRadiusPx - inset).coerceAtMost(maxAllowedRadius)
+        val minSmoothRadius = min(baseCornerRadiusPx * 0.42f, strokeWidthPx * 2.5f)
+        val rawRadius = if (baseCornerRadiusPx <= 0f) {
+            0f
+        } else {
+            max(minSmoothRadius, baseCornerRadiusPx - stepOffset * 0.72f)
+        }
+        val radius = rawRadius.coerceAtMost(maxAllowedRadius)
         return ConcentricLayerGeometry(
             layerIndex = layerIndex,
             left = left,

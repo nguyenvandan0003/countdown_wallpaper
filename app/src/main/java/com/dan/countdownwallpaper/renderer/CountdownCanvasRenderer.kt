@@ -297,7 +297,7 @@ class CountdownCanvasRenderer {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
         val cornerPx = config.cornerRadiusDp * density
-        val outerMarginPx = 5f * density
+        val outerMarginPx = 2.5f * density
 
         statuses.forEachIndexed { index, status ->
             val layer = BorderGeometryCalculator.computeConcentricLayer(
@@ -407,7 +407,7 @@ class CountdownCanvasRenderer {
         val strokePx = config.borderWidthDp * density
         val gapPx = config.borderGapDp * density
         val cornerPadPx = max(config.cornerRadiusDp * density, 18f * density)
-        val outerMarginPx = 5f * density
+        val outerMarginPx = 2.5f * density
 
         val grouped = statuses.groupBy { it.event.edgePosition }
 
@@ -608,9 +608,9 @@ class CountdownCanvasRenderer {
             CenterTextMode.ACTIVE_LIST -> {
                 val visibleList = statuses.take(5)
                 val borderDepth = if (config.layoutMode == BorderLayoutMode.CONCENTRIC) {
-                    (5f + (statuses.size * (config.borderWidthDp + config.borderGapDp))) * density
+                    (2.5f + (statuses.size * (config.borderWidthDp + config.borderGapDp))) * density
                 } else {
-                    18f * density
+                    16f * density
                 }
                 val safeHorizontalPad = max(24f * density, borderDepth + 14f * density)
                 val maxSafeWidth = max(160f * density, width - safeHorizontalPad * 2f)
@@ -916,12 +916,12 @@ class CountdownCanvasRenderer {
     }
 
     private fun drawRefinedGlowPath(canvas: Canvas, path: Path, color: Int, baseStrokePx: Float) {
-        glowPaint.strokeWidth = baseStrokePx * 2.5f
-        glowPaint.color = withAlpha(color, 18)
+        glowPaint.strokeWidth = baseStrokePx * 2.0f
+        glowPaint.color = withAlpha(color, 16)
         canvas.drawPath(path, glowPaint)
 
-        glowPaint.strokeWidth = baseStrokePx * 1.55f
-        glowPaint.color = withAlpha(color, 44)
+        glowPaint.strokeWidth = baseStrokePx * 1.4f
+        glowPaint.color = withAlpha(color, 36)
         canvas.drawPath(path, glowPaint)
     }
 
@@ -931,12 +931,12 @@ class CountdownCanvasRenderer {
         color: Int,
         baseStrokePx: Float
     ) {
-        glowPaint.strokeWidth = baseStrokePx * 2.5f
-        glowPaint.color = withAlpha(color, 18)
+        glowPaint.strokeWidth = baseStrokePx * 2.0f
+        glowPaint.color = withAlpha(color, 16)
         canvas.drawLine(x1, y1, x2, y2, glowPaint)
 
-        glowPaint.strokeWidth = baseStrokePx * 1.55f
-        glowPaint.color = withAlpha(color, 44)
+        glowPaint.strokeWidth = baseStrokePx * 1.4f
+        glowPaint.color = withAlpha(color, 36)
         canvas.drawLine(x1, y1, x2, y2, glowPaint)
     }
 
