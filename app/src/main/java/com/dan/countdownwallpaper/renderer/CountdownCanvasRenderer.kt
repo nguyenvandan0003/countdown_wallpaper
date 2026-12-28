@@ -607,149 +607,312 @@ class CountdownCanvasRenderer {
             }
             CenterTextMode.ACTIVE_LIST -> {
                 val visibleList = statuses.take(5)
-                val blockWidth = min(width * 0.72f, 300f * density)
+                val borderDepth = if (config.layoutMode == BorderLayoutMode.CONCENTRIC) {
+                    (5f + (statuses.size * (config.borderWidthDp + config.borderGapDp))) * density
+                } else {
+                    18f * density
+                }
+                val safeHorizontalPad = max(24f * density, borderDepth + 14f * density)
+                val maxSafeWidth = max(160f * density, width - safeHorizontalPad * 2f)
+                val blockWidth = min(maxSafeWidth, 320f * density)
                 val left = centerX - blockWidth / 2f
-                val right = centerX + blockWidth / 2f
+                val tileGap = 10f * density
 
-                // Measure total height: Hero first item + compact secondary items
-                val heroHeight = 76f * density
-                val secondaryRowHeight = 46f * density
-                val secondaryCount = max(0, visibleList.size - 1)
-                val totalHeight = heroHeight + secondaryCount * secondaryRowHeight
+                val hero = visibleList.first()
+                val secondaries = visibleList.drop(1)
+                val heroHeight = 88f * density
+                val gridRows = if (secondaries.isEmpty()) 0 else (secondaries.size + 1) / 2
+                val miniTileHeight = 76f * density
+                val totalHeight = heroHeight +
+                    (if (gridRows > 0) tileGap + gridRows * miniTileHeight + (gridRows - 1) * tileGap else 0f)
                 val startY = centerY - totalHeight / 2f
 
-                // 1) Hero top event (floating, borderless editorial typography)
-                val hero = visibleList.first()
-                val heroAccent = hero.event.colorArgb.toInt()
-                val heroCompanion = CountdownPresets.companionGradientColor(hero.event.colorArgb).toInt()
-
-                // Slim rounded vertical accent bar on the left
-                val barW = 3.2f * density
-                val heroBarTop = startY + 8f * density
-                val heroBarBottom = startY + 52f * density
-                barRect.set(left, heroBarTop, left + barW, heroBarBottom)
-                fillPaint.shader = LinearGradient(
-                    left, heroBarTop, left, heroBarBottom,
-                    heroCompanion, heroAccent, Shader.TileMode.CLAMP
-                )
-                canvas.drawRoundRect(barRect, barW / 2f, barW / 2f, fillPaint)
-                fillPaint.shader = null
-
-                // Title & date on the left
-                val textLeft = left + 14f * density
-                textPaint.textAlign = Paint.Align.LEFT
-                textPaint.typeface = mediumTypeface
-                textPaint.textSize = 16.5f * density
-                textPaint.color = primaryInk
-                canvas.drawText(hero.event.title.take(18), textLeft, startY + 26f * density, textPaint)
-
-                subTextPaint.textAlign = Paint.Align.LEFT
-                subTextPaint.typeface = regularTypeface
-                subTextPaint.textSize = 11.5f * density
-                subTextPaint.color = secondaryInk
-                val heroPct = (hero.remainingFraction * 100).toInt()
-                canvas.drawText(
-                    "${hero.effectiveTargetDate.format(dateFormatter)}  ·  $heroPct%",
-                    textLeft,
-                    startY + 45f * density,
-                    subTextPaint
+                // 1) Hero Bento Frosted Glass Tile
+                drawHeroBentoTile(
+                    canvas = canvas,
+                    left = left,
+                    top = startY,
+                    width = blockWidth,
+                    height = heroHeight,
+                    density = density,
+                    status = hero,
+                    isLightBg = isLightBg
                 )
 
-                // Large sculpted tabular day count on the right
-                textPaint.textAlign = Paint.Align.RIGHT
-                textPaint.typeface = lightTypeface
-                textPaint.textSize = 42f * density
-                textPaint.color = primaryInk
-                val heroDaysText = if (hero.isCompleted) "0" else hero.remainingDays.toString()
-                canvas.drawText(heroDaysText, right, startY + 41f * density, textPaint)
+                // 2) 2-Column Frosted Glass Bento Grid for remaining events
+                if (secondaries.isNotEmpty()) {
+                    val gridTop = startY + heroHeight + tileGap
+                    val halfWidth = (blockWidth - tileGap) / 2f
 
-                subTextPaint.textAlign = Paint.Align.RIGHT
-                subTextPaint.typeface = mediumTypeface
-                subTextPaint.letterSpacing = 0.12f
-                subTextPaint.textSize = 9.5f * density
-                subTextPaint.color = heroAccent
-                canvas.drawText(
-                    if (hero.isCompleted) "HÔM NAY" else "NGÀY",
-                    right,
-                    startY + 55f * density,
-                    subTextPaint
-                )
-                subTextPaint.letterSpacing = 0f
+                    secondaries.forEachIndexed { idx, status ->
+                        val row = idx / 2
+                        val col = idx % 2
+                        val isLastOdd = (idx == secondaries.lastIndex) && (secondaries.size % 2 == 1)
+                        val tileW = if (isLastOdd) blockWidth else halfWidth
+                        val tileX = if (isLastOdd) left else left + col * (halfWidth + tileGap)
+                        val tileY = gridTop + row * (miniTileHeight + tileGap)
 
-                // Razor-thin inline progress hairline under hero
-                val lineY = startY + heroHeight - 10f * density
-                dividerPaint.strokeWidth = 1.5f * density
-                dividerPaint.color = subtleDivider
-                canvas.drawLine(left, lineY, right, lineY, dividerPaint)
-
-                if (hero.remainingFraction > 0.01f) {
-                    val activeEnd = left + (right - left) * hero.remainingFraction
-                    dividerPaint.color = Color.WHITE
-                    dividerPaint.strokeWidth = 2f * density
-                    dividerPaint.shader = LinearGradient(
-                        left, lineY, activeEnd, lineY,
-                        heroCompanion, heroAccent, Shader.TileMode.CLAMP
-                    )
-                    canvas.drawLine(left, lineY, activeEnd, lineY, dividerPaint)
-                    dividerPaint.shader = null
-                }
-
-                // 2) Secondary events (clean airy rows)
-                for (i in 1 until visibleList.size) {
-                    val status = visibleList[i]
-                    val rowTop = startY + heroHeight + (i - 1) * secondaryRowHeight
-                    val rowCenterY = rowTop + secondaryRowHeight / 2f
-                    val accent = status.event.colorArgb.toInt()
-                    val companion = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
-
-                    // Slim vertical color pill
-                    val secBarH = 22f * density
-                    barRect.set(left, rowCenterY - secBarH / 2f, left + barW, rowCenterY + secBarH / 2f)
-                    fillPaint.shader = LinearGradient(
-                        left, barRect.top, left, barRect.bottom,
-                        companion, accent, Shader.TileMode.CLAMP
-                    )
-                    canvas.drawRoundRect(barRect, barW / 2f, barW / 2f, fillPaint)
-                    fillPaint.shader = null
-
-                    // Title
-                    textPaint.textAlign = Paint.Align.LEFT
-                    textPaint.typeface = mediumTypeface
-                    textPaint.textSize = 13.5f * density
-                    textPaint.color = withAlpha(primaryInk, 235)
-                    canvas.drawText(status.event.title.take(18), textLeft, rowCenterY - 1f * density, textPaint)
-
-                    // Date + %
-                    subTextPaint.textAlign = Paint.Align.LEFT
-                    subTextPaint.typeface = regularTypeface
-                    subTextPaint.textSize = 10.5f * density
-                    subTextPaint.color = secondaryInk
-                    val pct = (status.remainingFraction * 100).toInt()
-                    canvas.drawText(
-                        "${status.effectiveTargetDate.format(dateFormatter)}  ·  $pct%",
-                        textLeft,
-                        rowCenterY + 13f * density,
-                        subTextPaint
-                    )
-
-                    // Days count right-aligned
-                    textPaint.textAlign = Paint.Align.RIGHT
-                    textPaint.typeface = lightTypeface
-                    textPaint.textSize = 20f * density
-                    textPaint.color = accent
-                    val daysStr = if (status.isCompleted) "0d" else "${status.remainingDays}d"
-                    canvas.drawText(daysStr, right, rowCenterY + 6f * density, textPaint)
-
-                    // Hairline divider between secondary rows
-                    if (i < visibleList.lastIndex) {
-                        val divY = rowTop + secondaryRowHeight - 1f * density
-                        dividerPaint.strokeWidth = 0.7f * density
-                        dividerPaint.color = subtleDivider
-                        canvas.drawLine(textLeft, divY, right, divY, dividerPaint)
+                        drawMiniBentoTile(
+                            canvas = canvas,
+                            left = tileX,
+                            top = tileY,
+                            width = tileW,
+                            height = miniTileHeight,
+                            density = density,
+                            status = status,
+                            isLightBg = isLightBg
+                        )
                     }
                 }
             }
         }
+    }
+
+    private fun drawGlassBentoSurface(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        width: Float,
+        height: Float,
+        cornerRadius: Float,
+        accentColor: Int,
+        density: Float,
+        isLightBg: Boolean
+    ) {
+        pillRect.set(left, top, left + width, top + height)
+
+        // Base frosted translucent glass fill
+        pillBgPaint.shader = LinearGradient(
+            left, top, left + width, top + height,
+            if (isLightBg) Color.argb(175, 255, 255, 255) else Color.argb(30, 255, 255, 255),
+            if (isLightBg) Color.argb(115, 255, 255, 255) else Color.argb(12, 255, 255, 255),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(pillRect, cornerRadius, cornerRadius, pillBgPaint)
+        pillBgPaint.shader = null
+
+        // Subtle tinted corner glow inside the glass tile
+        canvas.save()
+        activePath.reset()
+        activePath.addRoundRect(pillRect, cornerRadius, cornerRadius, Path.Direction.CW)
+        canvas.clipPath(activePath)
+        ambientPaint.shader = RadialGradient(
+            left + width * 0.12f,
+            top + height * 0.15f,
+            max(width, height) * 0.72f,
+            intArrayOf(
+                withAlpha(accentColor, if (isLightBg) 28 else 42),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(pillRect, ambientPaint)
+        ambientPaint.shader = null
+        canvas.restore()
+
+        // Crisp specular glass border rim
+        pillStrokePaint.strokeWidth = 0.9f * density
+        pillStrokePaint.shader = LinearGradient(
+            left, top, left + width, top + height,
+            if (isLightBg) Color.argb(230, 255, 255, 255) else Color.argb(82, 255, 255, 255),
+            if (isLightBg) Color.argb(90, 255, 255, 255) else Color.argb(22, 255, 255, 255),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(pillRect, cornerRadius, cornerRadius, pillStrokePaint)
+        pillStrokePaint.shader = null
+    }
+
+    private fun drawHeroBentoTile(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        width: Float,
+        height: Float,
+        density: Float,
+        status: CountdownStatus,
+        isLightBg: Boolean
+    ) {
+        val accent = status.event.colorArgb.toInt()
+        val companion = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
+        val primaryInk = if (isLightBg) Color.rgb(15, 23, 42) else Color.WHITE
+        val secondaryInk = if (isLightBg) Color.argb(150, 15, 23, 42) else Color.argb(165, 255, 255, 255)
+        val trackInk = if (isLightBg) Color.argb(28, 15, 23, 42) else Color.argb(36, 255, 255, 255)
+
+        drawGlassBentoSurface(
+            canvas = canvas,
+            left = left,
+            top = top,
+            width = width,
+            height = height,
+            cornerRadius = 20f * density,
+            accentColor = accent,
+            density = density,
+            isLightBg = isLightBg
+        )
+
+        val padH = 16f * density
+        val contentLeft = left + padH
+        val contentRight = left + width - padH
+
+        // Glowing accent dot + Title
+        fillPaint.color = accent
+        canvas.drawCircle(contentLeft + 4f * density, top + 24f * density, 4f * density, fillPaint)
+
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.typeface = mediumTypeface
+        textPaint.textSize = 15f * density
+        textPaint.color = primaryInk
+        canvas.drawText(ellipsize(status.event.title, 16), contentLeft + 14f * density, top + 29f * density, textPaint)
+
+        // Date + Percentage
+        subTextPaint.textAlign = Paint.Align.LEFT
+        subTextPaint.typeface = regularTypeface
+        subTextPaint.textSize = 11f * density
+        subTextPaint.color = secondaryInk
+        val pct = (status.remainingFraction * 100).toInt()
+        canvas.drawText(
+            "${status.effectiveTargetDate.format(dateFormatter)} · $pct%",
+            contentLeft + 14f * density,
+            top + 46f * density,
+            subTextPaint
+        )
+
+        // Large sculpted day count on the right
+        textPaint.textAlign = Paint.Align.RIGHT
+        textPaint.typeface = lightTypeface
+        textPaint.textSize = 38f * density
+        textPaint.color = primaryInk
+        val daysStr = if (status.isCompleted) "0" else status.remainingDays.toString()
+        canvas.drawText(daysStr, contentRight, top + 42f * density, textPaint)
+
+        subTextPaint.textAlign = Paint.Align.RIGHT
+        subTextPaint.typeface = mediumTypeface
+        subTextPaint.letterSpacing = 0.12f
+        subTextPaint.textSize = 9f * density
+        subTextPaint.color = accent
+        canvas.drawText(
+            if (status.isCompleted) "HÔM NAY" else "NGÀY",
+            contentRight,
+            top + 55f * density,
+            subTextPaint
+        )
+        subTextPaint.letterSpacing = 0f
+
+        // Crisp gradient progress bar near bottom of tile
+        val barY = top + height - 16f * density
+        val barH = 3.5f * density
+        barRect.set(contentLeft, barY, contentRight, barY + barH)
+        fillPaint.color = trackInk
+        canvas.drawRoundRect(barRect, barH / 2f, barH / 2f, fillPaint)
+
+        if (status.remainingFraction > 0.01f) {
+            val activeW = (contentRight - contentLeft) * status.remainingFraction
+            barRect.set(contentLeft, barY, contentLeft + activeW, barY + barH)
+            fillPaint.color = Color.WHITE
+            fillPaint.shader = LinearGradient(
+                contentLeft, barY, contentLeft + activeW, barY,
+                companion, accent, Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(barRect, barH / 2f, barH / 2f, fillPaint)
+            fillPaint.shader = null
+        }
+    }
+
+    private fun drawMiniBentoTile(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        width: Float,
+        height: Float,
+        density: Float,
+        status: CountdownStatus,
+        isLightBg: Boolean
+    ) {
+        val accent = status.event.colorArgb.toInt()
+        val companion = CountdownPresets.companionGradientColor(status.event.colorArgb).toInt()
+        val primaryInk = if (isLightBg) Color.rgb(15, 23, 42) else Color.WHITE
+        val secondaryInk = if (isLightBg) Color.argb(145, 15, 23, 42) else Color.argb(165, 255, 255, 255)
+        val trackInk = if (isLightBg) Color.argb(26, 15, 23, 42) else Color.argb(34, 255, 255, 255)
+
+        drawGlassBentoSurface(
+            canvas = canvas,
+            left = left,
+            top = top,
+            width = width,
+            height = height,
+            cornerRadius = 17f * density,
+            accentColor = accent,
+            density = density,
+            isLightBg = isLightBg
+        )
+
+        val padH = 12f * density
+        val contentLeft = left + padH
+        val contentRight = left + width - padH
+
+        // Top row: Sculpted number + small "ngày" on left, mini circular progress ring on right
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.typeface = lightTypeface
+        textPaint.textSize = 24f * density
+        textPaint.color = primaryInk
+        val daysStr = if (status.isCompleted) "0" else status.remainingDays.toString()
+        canvas.drawText(daysStr, contentLeft, top + 31f * density, textPaint)
+
+        val numW = textPaint.measureText(daysStr)
+        subTextPaint.textAlign = Paint.Align.LEFT
+        subTextPaint.typeface = mediumTypeface
+        subTextPaint.textSize = 9.5f * density
+        subTextPaint.color = accent
+        canvas.drawText(
+            if (status.isCompleted) "hôm nay" else "ngày",
+            contentLeft + numW + 4f * density,
+            top + 30f * density,
+            subTextPaint
+        )
+
+        // Mini circular progress ring (Apple Watch style) on top-right
+        val ringR = 9f * density
+        val ringCx = contentRight - ringR
+        val ringCy = top + 22f * density
+        trackPaint.strokeWidth = 2.4f * density
+        trackPaint.color = trackInk
+        canvas.drawCircle(ringCx, ringCy, ringR, trackPaint)
+
+        if (status.remainingFraction > 0.01f) {
+            arcRect.set(ringCx - ringR, ringCy - ringR, ringCx + ringR, ringCy + ringR)
+            activePaint.strokeWidth = 2.4f * density
+            activePaint.shader = LinearGradient(
+                arcRect.left, arcRect.top, arcRect.right, arcRect.bottom,
+                companion, accent, Shader.TileMode.CLAMP
+            )
+            canvas.drawArc(arcRect, -90f, 360f * status.remainingFraction, false, activePaint)
+            activePaint.shader = null
+        }
+
+        // Bottom: Event title
+        val maxChars = if (width > 180f * density) 22 else 13
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.typeface = mediumTypeface
+        textPaint.textSize = 11.5f * density
+        textPaint.color = withAlpha(primaryInk, 230)
+        canvas.drawText(ellipsize(status.event.title, maxChars), contentLeft, top + height - 22f * density, textPaint)
+
+        // Subtle date below title
+        subTextPaint.textAlign = Paint.Align.LEFT
+        subTextPaint.typeface = regularTypeface
+        subTextPaint.textSize = 9.5f * density
+        subTextPaint.color = secondaryInk
+        canvas.drawText(
+            status.effectiveTargetDate.format(dateFormatter),
+            contentLeft,
+            top + height - 9f * density,
+            subTextPaint
+        )
+    }
+
+    private fun ellipsize(text: String, maxChars: Int): String {
+        return if (text.length <= maxChars) text else text.take(maxChars - 1) + "…"
     }
 
     private fun drawRefinedGlowPath(canvas: Canvas, path: Path, color: Int, baseStrokePx: Float) {
