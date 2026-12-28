@@ -43,7 +43,7 @@ import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.ui.components.AppearanceTab
 import com.dan.countdownwallpaper.ui.components.BordersTab
 import com.dan.countdownwallpaper.ui.components.EventDetailScreen
-import com.dan.countdownwallpaper.ui.components.EventEditorDialog
+import com.dan.countdownwallpaper.ui.components.EventEditorScreen
 import com.dan.countdownwallpaper.ui.components.EventsTab
 import com.dan.countdownwallpaper.ui.components.GlassCard
 import com.dan.countdownwallpaper.ui.components.GlassMeshBackground
@@ -88,14 +88,15 @@ fun MainScreen(
     }
 
     if (showEditorDialog) {
-        EventEditorDialog(
+        EventEditorScreen(
             initialEvent = editingEvent,
-            onDismiss = { showEditorDialog = false },
+            onBack = { showEditorDialog = false },
             onSave = { event ->
                 viewModel.upsertEvent(event)
                 showEditorDialog = false
             }
         )
+        return
     }
 
     if (viewingEvent != null) {
