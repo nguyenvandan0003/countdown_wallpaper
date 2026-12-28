@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.ui.components.AppearanceTab
 import com.dan.countdownwallpaper.ui.components.BordersTab
-import com.dan.countdownwallpaper.ui.components.EventDetailDialog
+import com.dan.countdownwallpaper.ui.components.EventDetailScreen
 import com.dan.countdownwallpaper.ui.components.EventEditorDialog
 import com.dan.countdownwallpaper.ui.components.EventsTab
 import com.dan.countdownwallpaper.ui.components.GlassCard
@@ -79,18 +79,6 @@ fun MainScreen(
         state.events.firstOrNull { it.id == viewingEventId }
     }
 
-    if (viewingEvent != null) {
-        EventDetailDialog(
-            event = viewingEvent,
-            onDismiss = { viewingEventId = null },
-            onEditClick = {
-                editingEvent = viewingEvent
-                viewingEventId = null
-                showEditorDialog = true
-            }
-        )
-    }
-
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -108,6 +96,18 @@ fun MainScreen(
                 showEditorDialog = false
             }
         )
+    }
+
+    if (viewingEvent != null) {
+        EventDetailScreen(
+            event = viewingEvent,
+            onBack = { viewingEventId = null },
+            onEditClick = {
+                editingEvent = viewingEvent
+                showEditorDialog = true
+            }
+        )
+        return
     }
 
     GlassMeshBackground {
