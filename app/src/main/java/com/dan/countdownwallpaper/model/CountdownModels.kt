@@ -19,6 +19,13 @@ enum class BorderLayoutMode(val labelVi: String) {
 }
 
 @Serializable
+enum class BorderSortOrder(val labelVi: String) {
+    LONGEST_OUTSIDE("Cao → Thấp"),
+    SHORTEST_OUTSIDE("Thấp → Cao"),
+    MANUAL("Tự sắp xếp")
+}
+
+@Serializable
 enum class DrainMode(val labelVi: String) {
     DAILY_STEP("Giảm theo từng ngày"),
     CONTINUOUS("Giảm mượt liên tục")
@@ -55,6 +62,7 @@ data class CountdownEvent(
 data class WallpaperConfig(
     val configVersion: Int = 1,
     val layoutMode: BorderLayoutMode = BorderLayoutMode.CONCENTRIC,
+    val borderSortOrder: BorderSortOrder = BorderSortOrder.LONGEST_OUTSIDE,
     val borderWidthDp: Float = 3.5f,
     val borderGapDp: Float = 0f,
     val cornerRadiusDp: Float = 36f,

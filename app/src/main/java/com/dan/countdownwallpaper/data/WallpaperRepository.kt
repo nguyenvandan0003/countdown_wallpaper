@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.dan.countdownwallpaper.model.BorderSortOrder
 import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.model.CountdownPresets
 import com.dan.countdownwallpaper.model.WallpaperConfig
@@ -38,8 +39,28 @@ class WallpaperRepository(private val context: Context) {
     private fun initialDefaultState(): WallpaperState {
         return WallpaperState(
             events = CountdownPresets.defaultEvents(),
-            config = WallpaperConfig(configVersion = 2)
+            config = WallpaperConfig(configVersion = CURRENT_CONFIG_VERSION)
         )
+    }
+
+    private fun migrateIfNeeded(state: WallpaperState): WallpaperState {
+        var cfg = state.config
+        if (cfg.configVersion < 2) {
+            cfg = cfg.copy(
+                borderGapDp = 0f,
+                borderWidthDp = 3.5f
+            )
+        }
+        if (cfg.configVersion < 3) {
+            cfg = cfg.copy(
+                borderSortOrder = BorderSortOrder.LONGEST_OUTSIDE
+            )
+        }
+        return if (cfg.configVersion < CURRENT_CONFIG_VERSION) {
+            state.copy(config = cfg.copy(configVersion = CURRENT_CONFIG_VERSION))
+        } else {
+            state
+        }
     }
 
     val stateFlow: StateFlow<WallpaperState> = context.wallpaperDataStore.data
@@ -50,17 +71,7 @@ class WallpaperRepository(private val context: Context) {
             } else {
                 val decoded = runCatching { json.decodeFromString<WallpaperState>(raw) }
                     .getOrElse { initialDefaultState() }
-                if (decoded.config.configVersion < 2) {
-                    decoded.copy(
-                        config = decoded.config.copy(
-                            configVersion = 2,
-                            borderGapDp = 0f,
-                            borderWidthDp = 3.5f
-                        )
-                    )
-                } else {
-                    decoded
-                }
+                migrateIfNeeded(decoded)
             }
         }
         .stateIn(
@@ -74,17 +85,7 @@ class WallpaperRepository(private val context: Context) {
             val decoded = prefs[stateKey]?.let {
                 runCatching { json.decodeFromString<WallpaperState>(it) }.getOrNull()
             } ?: initialDefaultState()
-            val current = if (decoded.config.configVersion < 2) {
-                decoded.copy(
-                    config = decoded.config.copy(
-                        configVersion = 2,
-                        borderGapDp = 0f,
-                        borderWidthDp = 3.5f
-                    )
-                )
-            } else {
-                decoded
-            }
+            val current = migrateIfNeeded(decoded)
             val updated = transform(current)
             prefs[stateKey] = json.encodeToString(updated)
         }
@@ -139,5 +140,9 @@ class WallpaperRepository(private val context: Context) {
         updateState { state ->
             state.copy(config = transform(state.config))
         }
+    }
+
+    companion object {
+        private const val CURRENT_CONFIG_VERSION = 3
     }
 }

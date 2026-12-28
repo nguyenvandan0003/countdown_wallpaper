@@ -18,6 +18,7 @@ import com.dan.countdownwallpaper.domain.CountdownCalculator
 import com.dan.countdownwallpaper.domain.CountdownStatus
 import com.dan.countdownwallpaper.model.BackgroundType
 import com.dan.countdownwallpaper.model.BorderLayoutMode
+import com.dan.countdownwallpaper.model.BorderSortOrder
 import com.dan.countdownwallpaper.model.CenterTextMode
 import com.dan.countdownwallpaper.model.CountdownPresets
 import com.dan.countdownwallpaper.model.EdgePosition
@@ -110,12 +111,26 @@ class CountdownCanvasRenderer {
             .sortedBy { it.sortOrder }
             .map { CountdownCalculator.compute(it, now, config.drainMode) }
 
+        val borderOrderedStatuses = when (config.borderSortOrder) {
+            BorderSortOrder.LONGEST_OUTSIDE -> enabledStatuses.sortedWith(
+                compareByDescending<CountdownStatus> { it.remainingFraction }
+                    .thenByDescending { it.remainingDays }
+                    .thenBy { it.event.sortOrder }
+            )
+            BorderSortOrder.SHORTEST_OUTSIDE -> enabledStatuses.sortedWith(
+                compareBy<CountdownStatus> { it.remainingFraction }
+                    .thenBy { it.remainingDays }
+                    .thenBy { it.event.sortOrder }
+            )
+            BorderSortOrder.MANUAL -> enabledStatuses
+        }
+
         val isLightBg = config.backgroundType != BackgroundType.IMAGE &&
             isColorLight(config.backgroundColorArgb.toInt())
 
         drawBackground(canvas, width, height, config, enabledStatuses, isLightBg)
 
-        if (enabledStatuses.isNotEmpty()) {
+        if (borderOrderedStatuses.isNotEmpty()) {
             when (config.layoutMode) {
                 BorderLayoutMode.CONCENTRIC -> drawConcentricBorders(
                     canvas = canvas,
@@ -123,7 +138,7 @@ class CountdownCanvasRenderer {
                     height = height,
                     density = effectiveDensity,
                     config = config,
-                    statuses = enabledStatuses,
+                    statuses = borderOrderedStatuses,
                     isLightBg = isLightBg
                 )
                 BorderLayoutMode.PER_EDGE -> drawPerEdgeBorders(
@@ -132,7 +147,7 @@ class CountdownCanvasRenderer {
                     height = height,
                     density = effectiveDensity,
                     config = config,
-                    statuses = enabledStatuses,
+                    statuses = borderOrderedStatuses,
                     isLightBg = isLightBg
                 )
             }

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.model.BorderLayoutMode
+import com.dan.countdownwallpaper.model.BorderSortOrder
 import com.dan.countdownwallpaper.model.DrainMode
 import com.dan.countdownwallpaper.model.WallpaperConfig
 import kotlin.math.roundToInt
@@ -75,6 +76,26 @@ fun BordersTab(
                         label = mode.labelVi,
                         selected = config.layoutMode == mode,
                         onClick = { onUpdateConfig { it.copy(layoutMode = mode) } }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "Sắp xếp thứ tự viền (Cao ↔ Thấp)",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFF475569)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BorderSortOrder.entries.forEach { order ->
+                    GlassChip(
+                        label = order.labelVi,
+                        selected = config.borderSortOrder == order,
+                        onClick = { onUpdateConfig { it.copy(borderSortOrder = order) } }
                     )
                 }
             }
