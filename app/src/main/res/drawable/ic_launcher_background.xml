@@ -5,7 +5,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Apple-style satin obsidian vertical gradient -->
+    <!-- Pure Apple porcelain-white satin gradient -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -15,13 +15,10 @@
                 android:startY="0"
                 android:type="linear">
                 <item
-                    android:color="#26262B"
+                    android:color="#FFFFFF"
                     android:offset="0.0" />
                 <item
-                    android:color="#121215"
-                    android:offset="0.55" />
-                <item
-                    android:color="#08080A"
+                    android:color="#F4F5F9"
                     android:offset="1.0" />
             </gradient>
         </aapt:attr>
