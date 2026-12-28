@@ -38,7 +38,7 @@ class WallpaperRepository(private val context: Context) {
     private fun initialDefaultState(): WallpaperState {
         return WallpaperState(
             events = CountdownPresets.defaultEvents(),
-            config = WallpaperConfig()
+            config = WallpaperConfig(configVersion = 2)
         )
     }
 
@@ -48,8 +48,19 @@ class WallpaperRepository(private val context: Context) {
             if (raw.isNullOrBlank()) {
                 initialDefaultState()
             } else {
-                runCatching { json.decodeFromString<WallpaperState>(raw) }
+                val decoded = runCatching { json.decodeFromString<WallpaperState>(raw) }
                     .getOrElse { initialDefaultState() }
+                if (decoded.config.configVersion < 2) {
+                    decoded.copy(
+                        config = decoded.config.copy(
+                            configVersion = 2,
+                            borderGapDp = 0f,
+                            borderWidthDp = 3.5f
+                        )
+                    )
+                } else {
+                    decoded
+                }
             }
         }
         .stateIn(
@@ -60,9 +71,20 @@ class WallpaperRepository(private val context: Context) {
 
     private suspend fun updateState(transform: (WallpaperState) -> WallpaperState) {
         context.wallpaperDataStore.edit { prefs ->
-            val current = prefs[stateKey]?.let {
+            val decoded = prefs[stateKey]?.let {
                 runCatching { json.decodeFromString<WallpaperState>(it) }.getOrNull()
             } ?: initialDefaultState()
+            val current = if (decoded.config.configVersion < 2) {
+                decoded.copy(
+                    config = decoded.config.copy(
+                        configVersion = 2,
+                        borderGapDp = 0f,
+                        borderWidthDp = 3.5f
+                    )
+                )
+            } else {
+                decoded
+            }
             val updated = transform(current)
             prefs[stateKey] = json.encodeToString(updated)
         }

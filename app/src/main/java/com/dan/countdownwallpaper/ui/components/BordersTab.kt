@@ -121,8 +121,8 @@ fun BordersTab(
             SliderSettingRow(
                 title = "Khoảng cách giữa các viền",
                 valueLabel = String.format("%.1f dp", config.borderGapDp),
-                value = config.borderGapDp.coerceIn(0.5f, 8f),
-                range = 0.5f..8f,
+                value = config.borderGapDp.coerceIn(0f, 8f),
+                range = 0f..8f,
                 onValueChange = { v -> onUpdateConfig { it.copy(borderGapDp = (v * 2f).roundToInt() / 2f) } }
             )
 

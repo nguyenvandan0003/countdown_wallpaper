@@ -48,11 +48,12 @@ object BorderGeometryCalculator {
         val right = width - inset
         val bottom = height - inset
         val maxAllowedRadius = max(0f, min(right - left, bottom - top) / 2f)
-        val minSmoothRadius = min(baseCornerRadiusPx * 0.42f, strokeWidthPx * 2.5f)
+        val minSmoothRadius = min(baseCornerRadiusPx * 0.35f, strokeWidthPx * 2f)
         val rawRadius = if (baseCornerRadiusPx <= 0f) {
             0f
         } else {
-            max(minSmoothRadius, baseCornerRadiusPx - stepOffset * 0.72f)
+            // True concentric radius subtraction (R - stepOffset) keeps flush (0dp gap) borders tightly nested at corners
+            max(minSmoothRadius, baseCornerRadiusPx - stepOffset)
         }
         val radius = rawRadius.coerceAtMost(maxAllowedRadius)
         return ConcentricLayerGeometry(

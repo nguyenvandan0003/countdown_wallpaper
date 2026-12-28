@@ -348,7 +348,8 @@ class CountdownCanvasRenderer {
                 )
 
                 if (config.glowEnabled && !isLightBg) {
-                    drawRefinedGlowPath(canvas, activePath, eventColor, strokePx)
+                    val tightFlush = config.borderGapDp <= 0.5f
+                    drawRefinedGlowPath(canvas, activePath, eventColor, strokePx, tightFlush)
                 }
 
                 activePaint.strokeWidth = strokePx
@@ -915,7 +916,19 @@ class CountdownCanvasRenderer {
         return if (text.length <= maxChars) text else text.take(maxChars - 1) + "…"
     }
 
-    private fun drawRefinedGlowPath(canvas: Canvas, path: Path, color: Int, baseStrokePx: Float) {
+    private fun drawRefinedGlowPath(
+        canvas: Canvas,
+        path: Path,
+        color: Int,
+        baseStrokePx: Float,
+        tightFlush: Boolean = false
+    ) {
+        if (tightFlush) {
+            glowPaint.strokeWidth = baseStrokePx * 1.45f
+            glowPaint.color = withAlpha(color, 26)
+            canvas.drawPath(path, glowPaint)
+            return
+        }
         glowPaint.strokeWidth = baseStrokePx * 2.0f
         glowPaint.color = withAlpha(color, 16)
         canvas.drawPath(path, glowPaint)

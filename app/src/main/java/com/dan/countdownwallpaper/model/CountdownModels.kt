@@ -53,10 +53,11 @@ data class CountdownEvent(
 
 @Serializable
 data class WallpaperConfig(
+    val configVersion: Int = 1,
     val layoutMode: BorderLayoutMode = BorderLayoutMode.CONCENTRIC,
     val borderWidthDp: Float = 3.5f,
-    val borderGapDp: Float = 2.0f,
-    val cornerRadiusDp: Float = 34f,
+    val borderGapDp: Float = 0f,
+    val cornerRadiusDp: Float = 36f,
     val showUnfilledTrack: Boolean = true,
     val glowEnabled: Boolean = true,
     val drainMode: DrainMode = DrainMode.DAILY_STEP,
