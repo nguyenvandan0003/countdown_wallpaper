@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +53,7 @@ import java.time.format.DateTimeFormatter
 fun EventsTab(
     state: WallpaperState,
     onAddClick: () -> Unit,
+    onViewEvent: (CountdownEvent) -> Unit,
     onEditEvent: (CountdownEvent) -> Unit,
     onDeleteEvent: (String) -> Unit,
     onToggleEvent: (String, Boolean) -> Unit,
@@ -133,7 +135,7 @@ fun EventsTab(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 22.dp,
                     contentPadding = PaddingValues(15.dp),
-                    onClick = { onEditEvent(event) }
+                    onClick = { onViewEvent(event) }
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -245,6 +247,17 @@ fun EventsTab(
                             color = Color(0xFF334155)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GlassMiniIconButton(
+                                onClick = { onEditEvent(event) },
+                                enabled = true
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Edit,
+                                    contentDescription = "Chỉnh sửa",
+                                    tint = Color(0xFF0284C7),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                             GlassMiniIconButton(
                                 onClick = { onMoveEvent(event.id, -1) },
                                 enabled = index > 0

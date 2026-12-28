@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.ui.components.AppearanceTab
 import com.dan.countdownwallpaper.ui.components.BordersTab
+import com.dan.countdownwallpaper.ui.components.EventDetailDialog
 import com.dan.countdownwallpaper.ui.components.EventEditorDialog
 import com.dan.countdownwallpaper.ui.components.EventsTab
 import com.dan.countdownwallpaper.ui.components.GlassCard
@@ -59,6 +60,7 @@ fun MainScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
+    var viewingEventId by remember { mutableStateOf<String?>(null) }
     var editingEvent by remember { mutableStateOf<CountdownEvent?>(null) }
     var showEditorDialog by remember { mutableStateOf(false) }
 
@@ -67,11 +69,26 @@ fun MainScreen(
             val matched = state.events.firstOrNull { it.id == pendingEditEventId }
             if (matched != null) {
                 selectedTab = 0
-                editingEvent = matched
-                showEditorDialog = true
+                viewingEventId = matched.id
             }
             onConsumePendingEditEvent()
         }
+    }
+
+    val viewingEvent = remember(viewingEventId, state.events) {
+        state.events.firstOrNull { it.id == viewingEventId }
+    }
+
+    if (viewingEvent != null) {
+        EventDetailDialog(
+            event = viewingEvent,
+            onDismiss = { viewingEventId = null },
+            onEditClick = {
+                editingEvent = viewingEvent
+                viewingEventId = null
+                showEditorDialog = true
+            }
+        )
     }
 
     val imagePicker = rememberLauncherForActivityResult(
@@ -184,6 +201,9 @@ fun MainScreen(
                         onAddClick = {
                             editingEvent = null
                             showEditorDialog = true
+                        },
+                        onViewEvent = { ev ->
+                            viewingEventId = ev.id
                         },
                         onEditEvent = { ev ->
                             editingEvent = ev

@@ -16,7 +16,54 @@ data class CountdownStatus(
     val isCompleted: Boolean
 )
 
+data class CountdownDetailedRemaining(
+    val status: CountdownStatus,
+    val days: Long,
+    val hours: Long,
+    val minutes: Long,
+    val seconds: Long,
+    val totalRemainingSeconds: Long,
+    val elapsedDays: Long,
+    val elapsedHours: Long,
+    val exactFraction: Float
+)
+
 object CountdownCalculator {
+
+    fun computeDetailed(
+        event: CountdownEvent,
+        now: ZonedDateTime
+    ): CountdownDetailedRemaining {
+        val status = compute(event, now, DrainMode.CONTINUOUS)
+        val startInstant = status.effectiveStartDate.atStartOfDay(now.zone).toInstant().epochSecond
+        val targetInstant = status.effectiveTargetDate.atStartOfDay(now.zone).toInstant().epochSecond
+        val nowInstant = now.toInstant().epochSecond
+
+        val totalSec = (targetInstant - startInstant).coerceAtLeast(1L)
+        val remSec = (targetInstant - nowInstant).coerceAtLeast(0L)
+        val elapsedSec = (nowInstant - startInstant).coerceAtLeast(0L)
+
+        val days = remSec / 86_400L
+        val hours = (remSec % 86_400L) / 3_600L
+        val minutes = (remSec % 3_600L) / 60L
+        val seconds = remSec % 60L
+
+        val elapsedDays = elapsedSec / 86_400L
+        val elapsedHours = (elapsedSec % 86_400L) / 3_600L
+        val exactFraction = (remSec.toDouble() / totalSec.toDouble()).toFloat().coerceIn(0f, 1f)
+
+        return CountdownDetailedRemaining(
+            status = status,
+            days = days,
+            hours = hours,
+            minutes = minutes,
+            seconds = seconds,
+            totalRemainingSeconds = remSec,
+            elapsedDays = elapsedDays,
+            elapsedHours = elapsedHours,
+            exactFraction = exactFraction
+        )
+    }
 
     fun compute(
         event: CountdownEvent,

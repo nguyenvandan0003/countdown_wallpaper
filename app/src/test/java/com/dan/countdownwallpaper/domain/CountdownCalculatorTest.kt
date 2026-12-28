@@ -123,4 +123,26 @@ class CountdownCalculatorTest {
         assertEquals(0L, status.remainingDays)
         assertEquals(0f, status.remainingFraction, 0.0001f)
     }
+
+    @Test
+    fun computeDetailed_breaksDownDaysHoursMinutesSeconds() {
+        val start = LocalDate.of(2027, 1, 1)
+        val target = LocalDate.of(2027, 1, 11)
+        val event = CountdownEvent(
+            title = "Chi tiết",
+            startDateEpochDay = start.toEpochDay(),
+            targetDateEpochDay = target.toEpochDay()
+        )
+
+        // 2027-01-08 10:15:30 -> remaining to 2027-01-11 00:00:00 is 2d 13h 44m 30s
+        val now = ZonedDateTime.of(2027, 1, 8, 10, 15, 30, 0, zone)
+        val detail = CountdownCalculator.computeDetailed(event, now)
+
+        assertEquals(2L, detail.days)
+        assertEquals(13L, detail.hours)
+        assertEquals(44L, detail.minutes)
+        assertEquals(30L, detail.seconds)
+        assertEquals(7L, detail.elapsedDays)
+        assertEquals(10L, detail.elapsedHours)
+    }
 }
