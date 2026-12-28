@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -44,35 +43,25 @@ fun WallpaperPreviewCard(
         }
     }
 
-    val previewCorner = (state.config.cornerRadiusDp * 0.48f).coerceIn(12f, 26.dp.value).dp
+    val previewCorner = (state.config.cornerRadiusDp * 0.45f).coerceIn(10f, 22f).dp
     val shape = RoundedCornerShape(previewCorner)
 
     Box(
         modifier = modifier
             .aspectRatio(9f / 19.5f)
             .shadow(
-                elevation = 14.dp,
+                elevation = 8.dp,
                 shape = shape,
-                ambientColor = Color(0x330F172A),
-                spotColor = Color(0x38007791)
+                ambientColor = Color(0x1F000000),
+                spotColor = Color(0x22000000)
             )
             .clip(shape)
-            .border(
-                width = 2.2.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.9f),
-                        Color(0xFF94A3B8).copy(alpha = 0.55f),
-                        Color.White.copy(alpha = 0.7f)
-                    )
-                ),
-                shape = shape
-            )
+            .border(1.5.dp, Color(0xFF1F2937), shape)
             .background(Color(0xFF05070D)),
         contentAlignment = Alignment.TopCenter
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val scaleFactor = (size.width / deviceWidthPx).coerceIn(0.2f, 1f)
+            val scaleFactor = (size.width / deviceWidthPx).coerceIn(0.18f, 1f)
             drawIntoCanvas { canvas ->
                 renderer.render(
                     canvas = canvas.nativeCanvas,
@@ -86,13 +75,12 @@ fun WallpaperPreviewCard(
             }
         }
 
-        // Subtle glass bezel top camera pill
         Box(
             modifier = Modifier
-                .padding(top = 6.dp)
-                .width(24.dp)
-                .height(5.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .padding(top = 5.dp)
+                .width(20.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
                 .background(Color.Black.copy(alpha = 0.72f))
         )
     }

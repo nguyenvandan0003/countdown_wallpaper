@@ -3,7 +3,6 @@ package com.dan.countdownwallpaper.ui.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,9 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,11 +44,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dan.countdownwallpaper.domain.CountdownCalculator
 import com.dan.countdownwallpaper.model.CountdownEvent
 import com.dan.countdownwallpaper.model.CountdownPresets
+import com.dan.countdownwallpaper.ui.theme.AppColors
 import kotlinx.coroutines.delay
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -56,8 +58,13 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun EventDetailScreen(
     event: CountdownEvent,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     onBack: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onDelete: () -> Unit
 ) {
     BackHandler(onBack = onBack)
 
@@ -76,257 +83,231 @@ fun EventDetailScreen(
     val totalRemainingHours = detail.totalRemainingSeconds / 3_600L
     val totalRemainingMinutes = detail.totalRemainingSeconds / 60L
 
-    GlassMeshBackground {
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.GroupedBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        // Apple iOS Clean Navigation Bar
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Glass Navigation Bar
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.62f))
-                            .border(1.2.dp, Color.White.copy(alpha = 0.92f), CircleShape)
-                            .clickable(onClick = onBack),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Quay lại",
-                            tint = Color(0xFF0F172A),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Chi tiết sự kiện",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
-                    )
-                }
-
-                GlassPrimaryButton(
-                    text = "Chỉnh sửa",
-                    icon = Icons.Rounded.Edit,
-                    onClick = onEditClick
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Quay lại",
+                    tint = AppColors.SystemBlue,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Sự kiện",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = AppColors.SystemBlue
                 )
             }
 
-            // Scrollable Full-Screen Content
-            Column(
+            Text(
+                text = "Sửa",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = AppColors.SystemBlue,
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onEditClick)
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Hero Card
+            MinimalCard(
+                cornerRadius = 20.dp,
+                contentPadding = PaddingValues(20.dp)
             ) {
-                // Hero Glass Card: Title + Large Progress Ring + Live 4-Unit Clock
-                GlassCard(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 28.dp,
-                    contentPadding = PaddingValues(20.dp)
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(18.dp)
-                    ) {
-                        // Event Title & Target Date Pill
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = event.title,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF0F172A)
-                                )
-                                if (event.repeatYearly) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Icon(
-                                        imageVector = Icons.Rounded.Repeat,
-                                        contentDescription = "Lặp hàng năm",
-                                        tint = Color(0xFF0284C7),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.62f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
-                                    .padding(horizontal = 12.dp, vertical = 5.dp)
-                            ) {
-                                Text(
-                                    text = "Ngày đích: ${detail.status.effectiveTargetDate.format(dateFormatter)} · 00:00",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF334155)
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(accentColor)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = event.title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = AppColors.InkPrimary
+                            )
+                            if (event.repeatYearly) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.Repeat,
+                                    contentDescription = "Lặp hàng năm",
+                                    tint = AppColors.SystemBlue,
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
-
-                        // Large Circular Progress Ring
-                        Box(
-                            modifier = Modifier.size(172.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Canvas(modifier = Modifier.size(172.dp)) {
-                                val stroke = 13.dp.toPx()
-                                drawArc(
-                                    color = Color.White.copy(alpha = 0.55f),
-                                    startAngle = 0f,
-                                    sweepAngle = 360f,
-                                    useCenter = false,
-                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
-                                )
-                                drawArc(
-                                    brush = Brush.sweepGradient(
-                                        listOf(companionColor, accentColor, companionColor)
-                                    ),
-                                    startAngle = -90f,
-                                    sweepAngle = 360f * detail.exactFraction,
-                                    useCenter = false,
-                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = String.format("%.2f%%", detail.exactFraction * 100f),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF0F172A)
-                                )
-                                Text(
-                                    text = if (detail.status.isCompleted) "đã đến ngày!" else "viền còn lại",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color(0xFF475569)
-                                )
-                            }
-                        }
-
-                        // Live 4-Unit Countdown: Days : Hours : Minutes : Seconds
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            TimeUnitGlassTile(
-                                value = detail.days.toString(),
-                                label = "Ngày",
-                                accentColor = accentColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TimeUnitGlassTile(
-                                value = String.format("%02d", detail.hours),
-                                label = "Giờ",
-                                accentColor = accentColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TimeUnitGlassTile(
-                                value = String.format("%02d", detail.minutes),
-                                label = "Phút",
-                                accentColor = accentColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TimeUnitGlassTile(
-                                value = String.format("%02d", detail.seconds),
-                                label = "Giây",
-                                accentColor = accentColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Ngày đích ${detail.status.effectiveTargetDate.format(dateFormatter)} · 00:00",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.InkSecondary
+                        )
                     }
-                }
 
-                // Detailed Breakdown Glass Card
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 24.dp,
-                    contentPadding = PaddingValues(18.dp)
-                ) {
-                    GlassSectionTitle(title = "Thống kê thời gian", icon = Icons.Rounded.Schedule)
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Full-width gradient progress bar
+                    // Large Circular Ring
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color.White.copy(alpha = 0.55f))
-                            .border(0.6.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+                        modifier = Modifier.size(168.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(detail.exactFraction.coerceIn(0f, 1f))
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Brush.horizontalGradient(listOf(companionColor, accentColor)))
-                        )
+                        Canvas(modifier = Modifier.size(168.dp)) {
+                            val stroke = 12.dp.toPx()
+                            drawArc(
+                                color = accentColor.copy(alpha = 0.14f),
+                                startAngle = 0f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                            )
+                            drawArc(
+                                brush = Brush.sweepGradient(listOf(companionColor, accentColor, companionColor)),
+                                startAngle = -90f,
+                                sweepAngle = 360f * detail.exactFraction,
+                                useCenter = false,
+                                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = String.format("%.2f%%", detail.exactFraction * 100f),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = AppColors.InkPrimary
+                            )
+                            Text(
+                                text = if (detail.status.isCompleted) "đã đến ngày!" else "còn lại",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AppColors.InkSecondary
+                            )
+                        }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DetailStatRow(
-                            label = "Ngày bắt đầu",
-                            value = "${detail.status.effectiveStartDate.format(dateFormatter)} · 00:00"
+                    // 4 Live Time Tiles
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TimeUnitTile(
+                            value = detail.days.toString(),
+                            label = "Ngày",
+                            accentColor = accentColor,
+                            modifier = Modifier.weight(1f)
                         )
-                        DetailStatRow(
-                            label = "Ngày đích",
-                            value = "${detail.status.effectiveTargetDate.format(dateFormatter)} · 00:00"
+                        TimeUnitTile(
+                            value = String.format("%02d", detail.hours),
+                            label = "Giờ",
+                            accentColor = accentColor,
+                            modifier = Modifier.weight(1f)
                         )
-                        DetailStatRow(
-                            label = "Tổng chu kỳ",
-                            value = "${detail.status.totalDays} ngày"
+                        TimeUnitTile(
+                            value = String.format("%02d", detail.minutes),
+                            label = "Phút",
+                            accentColor = accentColor,
+                            modifier = Modifier.weight(1f)
                         )
-                        DetailStatRow(
-                            label = "Đã trôi qua",
-                            value = "${detail.elapsedDays} ngày ${detail.elapsedHours} giờ"
-                        )
-                        DetailStatRow(
-                            label = "Tổng giờ còn lại",
-                            value = "$totalRemainingHours giờ"
-                        )
-                        DetailStatRow(
-                            label = "Tổng phút còn lại",
-                            value = "$totalRemainingMinutes phút"
-                        )
-                        DetailStatRow(
-                            label = "Lặp lại hàng năm",
-                            value = if (event.repeatYearly) "Có" else "Không"
+                        TimeUnitTile(
+                            value = String.format("%02d", detail.seconds),
+                            label = "Giây",
+                            accentColor = accentColor,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
+
+            // Stats Group
+            Column {
+                SectionHeader(title = "Thống kê chi tiết")
+                MinimalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+                    DetailRow("Ngày bắt đầu", "${detail.status.effectiveStartDate.format(dateFormatter)} · 00:00")
+                    MinimalDivider()
+                    DetailRow("Tổng chu kỳ", "${detail.status.totalDays} ngày")
+                    MinimalDivider()
+                    DetailRow("Đã trôi qua", "${detail.elapsedDays} ngày ${detail.elapsedHours} giờ")
+                    MinimalDivider()
+                    DetailRow("Tổng giờ còn lại", "$totalRemainingHours giờ")
+                    MinimalDivider()
+                    DetailRow("Tổng phút còn lại", "$totalRemainingMinutes phút")
+                    MinimalDivider()
+                    DetailRow("Lặp lại hàng năm", if (event.repeatYearly) "Có" else "Không")
+                }
+            }
+
+            // Actions Group (cleanly tucked here instead of cluttering the main list!)
+            Column {
+                SectionHeader(title = "Thao tác")
+                MinimalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                    if (canMoveUp) {
+                        ActionRow(
+                            icon = Icons.Rounded.ArrowUpward,
+                            label = "Đưa lên trên danh sách",
+                            tint = AppColors.InkPrimary,
+                            onClick = onMoveUp
+                        )
+                        MinimalDivider()
+                    }
+                    if (canMoveDown) {
+                        ActionRow(
+                            icon = Icons.Rounded.ArrowDownward,
+                            label = "Đưa xuống dưới danh sách",
+                            tint = AppColors.InkPrimary,
+                            onClick = onMoveDown
+                        )
+                        MinimalDivider()
+                    }
+                    ActionRow(
+                        icon = Icons.Rounded.DeleteOutline,
+                        label = "Xóa sự kiện",
+                        tint = AppColors.SystemRed,
+                        onClick = onDelete
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun TimeUnitGlassTile(
+private fun TimeUnitTile(
     value: String,
     label: String,
     accentColor: Color,
@@ -334,53 +315,71 @@ private fun TimeUnitGlassTile(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.68f))
-            .border(1.1.dp, Color.White, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(AppColors.GroupedBackground)
             .padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = accentColor
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF475569)
+            color = AppColors.InkSecondary
         )
     }
 }
 
 @Composable
-private fun DetailStatRow(
+private fun DetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 11.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = AppColors.InkSecondary)
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = AppColors.InkPrimary
+        )
+    }
+}
+
+@Composable
+private fun ActionRow(
+    icon: ImageVector,
     label: String,
-    value: String
+    tint: Color,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.45f))
-            .border(0.8.dp, Color.White.copy(alpha = 0.78f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(19.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFF475569)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF0F172A)
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = tint
         )
     }
 }

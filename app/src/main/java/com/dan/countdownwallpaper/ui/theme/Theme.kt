@@ -5,26 +5,39 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val LiquidGlassColorScheme = lightColorScheme(
-    primary = Color(0xFF0284C7),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE0F2FE),
-    onPrimaryContainer = Color(0xFF0C4A6E),
-    secondary = Color(0xFFF43F5E),
-    onSecondary = Color(0xFFFFFFFF),
-    background = Color(0xFFDFF1FF),
-    onBackground = Color(0xFF0F172A),
-    surface = Color(0x80FFFFFF),
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0x66FFFFFF),
-    onSurfaceVariant = Color(0xFF334155),
-    outline = Color(0x80FFFFFF)
+object AppColors {
+    val GroupedBackground = Color(0xFFF2F2F7)
+    val CardSurface = Color(0xFFFFFFFF)
+    val SecondarySurface = Color(0xFFE9E9EE)
+    val Hairline = Color(0xFFE5E5EA)
+    val InkPrimary = Color(0xFF111827)
+    val InkSecondary = Color(0xFF6B7280)
+    val InkTertiary = Color(0xFF8E8E93)
+    val SystemBlue = Color(0xFF007AFF)
+    val SystemGreen = Color(0xFF34C759)
+    val SystemRed = Color(0xFFFF3B30)
+}
+
+private val MinimalLightColorScheme = lightColorScheme(
+    primary = AppColors.SystemBlue,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE5F1FF),
+    onPrimaryContainer = Color(0xFF004080),
+    secondary = AppColors.SystemRed,
+    onSecondary = Color.White,
+    background = AppColors.GroupedBackground,
+    onBackground = AppColors.InkPrimary,
+    surface = AppColors.CardSurface,
+    onSurface = AppColors.InkPrimary,
+    surfaceVariant = AppColors.SecondarySurface,
+    onSurfaceVariant = AppColors.InkSecondary,
+    outline = AppColors.Hairline
 )
 
 @Composable
 fun CountdownWallpaperTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = LiquidGlassColorScheme,
+        colorScheme = MinimalLightColorScheme,
         content = content
     )
 }
