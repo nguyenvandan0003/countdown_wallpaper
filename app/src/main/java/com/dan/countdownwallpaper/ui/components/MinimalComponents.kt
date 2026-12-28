@@ -1,8 +1,11 @@
 package com.dan.countdownwallpaper.ui.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,31 +15,43 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dan.countdownwallpaper.ui.theme.AppColors
+import kotlin.math.roundToInt
 
 /**
  * Pure white iOS-style grouped inset card with crisp 0.5dp hairline border.
@@ -223,18 +238,100 @@ fun MinimalSliderRow(
                 text = valueLabel,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = AppColors.InkSecondary
+                color = AppColors.SystemBlue
             )
         }
-        Slider(
+        Spacer(modifier = Modifier.height(6.dp))
+        IosMinimalSlider(
             value = value,
-            onValueChange = onValueChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = AppColors.SystemBlue,
-                inactiveTrackColor = AppColors.SecondarySurface
+            range = range,
+            onValueChange = onValueChange
+        )
+    }
+}
+
+@Composable
+private fun IosMinimalSlider(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val thumbSize = 24.dp
+    val density = LocalDensity.current
+    val thumbPx = with(density) { thumbSize.toPx() }
+    val thumbRadiusPx = thumbPx / 2f
+
+    var trackWidthPx by remember { mutableFloatStateOf(0f) }
+    val span = (range.endInclusive - range.start).coerceAtLeast(0.0001f)
+    val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
+
+    fun valueFromX(x: Float): Float {
+        val usable = (trackWidthPx - thumbPx).coerceAtLeast(1f)
+        val f = ((x - thumbRadiusPx) / usable).coerceIn(0f, 1f)
+        return range.start + f * span
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .onSizeChanged { trackWidthPx = it.width.toFloat() }
+            .pointerInput(range) {
+                detectTapGestures { offset ->
+                    onValueChange(valueFromX(offset.x))
+                }
+            }
+            .pointerInput(range) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    onValueChange(valueFromX(change.position.x))
+                }
+            },
+        contentAlignment = Alignment.CenterStart
+    ) {
+        // Sleek 4dp rounded iOS track
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .padding(horizontal = thumbSize / 2)
+        ) {
+            val h = size.height
+            val cr = CornerRadius(h / 2f, h / 2f)
+            drawRoundRect(
+                color = AppColors.SecondarySurface,
+                topLeft = Offset.Zero,
+                size = Size(size.width, h),
+                cornerRadius = cr
             )
+            val activeW = size.width * fraction
+            if (activeW > 0f) {
+                drawRoundRect(
+                    color = AppColors.SystemBlue,
+                    topLeft = Offset.Zero,
+                    size = Size(activeW, h),
+                    cornerRadius = cr
+                )
+            }
+        }
+
+        // Crisp circular white Apple thumb with subtle shadow & hairline rim
+        val usable = (trackWidthPx - thumbPx).coerceAtLeast(0f)
+        val thumbOffsetX = (usable * fraction).roundToInt()
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(thumbOffsetX, 0) }
+                .size(thumbSize)
+                .shadow(
+                    elevation = 4.dp,
+                    shape = CircleShape,
+                    ambientColor = Color(0x30000000),
+                    spotColor = Color(0x38000000)
+                )
+                .clip(CircleShape)
+                .background(Color.White)
+                .border(0.6.dp, Color(0xFFD1D5DB), CircleShape)
         )
     }
 }
